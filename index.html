@@ -189,18 +189,21 @@
           <textarea id="activeTitleInput" rows="2" placeholder="Session Title..." class="w-full bg-transparent text-base sm:text-lg font-bold text-slate-900 leading-snug resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-md px-1 -ml-1"></textarea>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="copyOutputBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition">
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button id="copyOutputBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition shadow-xs">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
             </svg>
             <span>Copy</span>
           </button>
-          <button id="exportMdBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            <span>Export .md</span>
+          <button id="exportDocBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
+            <span>Word</span>
+          </button>
+          <button id="exportPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-white hover:bg-slate-900 transition shadow-xs">
+            <span>PDF</span>
+          </button>
+          <button id="exportMdBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            <span>.md</span>
           </button>
         </div>
       </div>
@@ -1685,12 +1688,125 @@ Return valid JSON ONLY:
     $('recordBtn').addEventListener('click', startRecording);
     $('pauseBtn').addEventListener('click', togglePause);
     $('stopBtn').addEventListener('click', stopRecording);
-    $('processBtn').addEventListener('click', transcribeAudioOnly);
-    $('summarizeBtn').addEventListener('click', generateSummaryFromTranscript);
-    $('transcriptSummarizeBtn').addEventListener('click', generateSummaryFromTranscript);
-    $('copyOutputBtn').addEventListener('click', copyActiveOutput);
-    $('exportMdBtn').addEventListener('click', exportMarkdown);
+        function getActiveSessionSafe() {
+      return state.sessions.find((s) => s.id === state.activeSessionId) || null;
+    }
 
+    function buildExportHtml(session) {
+      const o = session.output || {};
+      const isSummary = session.mode === 'summary';
+      const discTitle = isSummary ? 'Key Takeaways' : 'Key Points';
+      const modeLabel = isSummary ? 'General Summary' : 'Meeting Note';
+      let body = `<h1>${escapeHtml(session.title || 'Minuta Note')}</h1>`;
+      body += `<p style="color:#475569;font-size:12px;"><strong>Mode:</strong> ${modeLabel} &nbsp;|&nbsp; <strong>Duration:</strong> ${formatTime(session.durationSec || 0)}</p>`;
+      if (o.summary) {
+        body += `<h2>Executive Summary</h2><p>${escapeHtml(o.summary)}</p>`;
+      }
+      if (o.discussions?.length) {
+        body += `<h2>${discTitle}</h2><ul>` + o.discussions.map((d) => {
+          const clean = escapeHtml(d).replace(/^\[([^\]]+)\]\s*/, '<strong>$1:</strong> ');
+          return `<li>${clean}</li>`;
+        }).join('') + `</ul>`;
+      }
+      if (!isSummary && o.decisions?.length) {
+        body += `<h2>Decisions</h2><ul>` + o.decisions.map((d) => `<li>${escapeHtml(d)}</li>`).join('') + `</ul>`;
+      }
+      if (!isSummary && o.actionItems?.length) {
+        body += `<h2>Action Items</h2><table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%;"><thead><tr style="background:#f1f5f9;"><th>Owner</th><th>Task</th><th>Deadline</th></tr></thead><tbody>` +
+          o.actionItems.map((a) => `<tr><td>${escapeHtml(a.owner || '')}</td><td>${escapeHtml(a.task || a.item || '')}</td><td>${escapeHtml(a.deadline || a.due || '')}</td></tr>`).join('') +
+          `</tbody></table>`;
+      }
+      if (session.transcript?.length) {
+        body += `<h2>Transcript</h2>` + session.transcript.map((t) => `<p style="margin:4px 0;"><strong>[${escapeHtml(t.time || '')}] ${escapeHtml(t.speaker || '')}:</strong> ${escapeHtml(t.text || '')}</p>`).join('');
+      }
+      return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${escapeHtml(session.title || 'Minuta Note')}</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet"><style>body{font-family:'Inter','Noto Sans Myanmar','Pyidaungsu',sans-serif;line-height:1.75;color:#0f172a;padding:24px;max-width:820px;margin:auto;}h1{font-size:20px;margin-bottom:6px;}h2{font-size:15px;margin-top:20px;border-bottom:1px solid #cbd5e1;padding-bottom:4px;}li{margin-bottom:6px;}th,td{border:1px solid #cbd5e1;font-size:13px;text-align:left;vertical-align:top;}</style></head><body>${body}</body></html>`;
+    }
+
+    function buildPlainText(session) {
+      const o = session.output || {};
+      const isSummary = session.mode === 'summary';
+      const lines = [
+        session.title || 'Minuta Note',
+        `Mode: ${isSummary ? 'General Summary' : 'Meeting Note'} | Duration: ${formatTime(session.durationSec || 0)}`,
+        ''
+      ];
+      if (o.summary) {
+        lines.push('EXECUTIVE SUMMARY', o.summary, '');
+      }
+      if (o.discussions?.length) {
+        lines.push(isSummary ? 'KEY TAKEAWAYS' : 'KEY POINTS');
+        o.discussions.forEach((d) => lines.push(`• ${d.replace(/^\[([^\]]+)\]\s*/, '$1: ')}`));
+        lines.push('');
+      }
+      if (!isSummary && o.decisions?.length) {
+        lines.push('DECISIONS');
+        o.decisions.forEach((d) => lines.push(`• ${d}`));
+        lines.push('');
+      }
+      if (!isSummary && o.actionItems?.length) {
+        lines.push('ACTION ITEMS');
+        o.actionItems.forEach((a) => lines.push(`• ${a.owner || '-'} — ${a.task || a.item || '-'} (${a.deadline || a.due || '-'})`));
+        lines.push('');
+      }
+      return lines.join('\n');
+    }
+
+    async function copyCleanOutput() {
+      const session = getActiveSessionSafe();
+      if (!session || !session.output) return showToast('No summary to copy yet.');
+      const plain = buildPlainText(session);
+      const html = buildExportHtml(session);
+      try {
+        if (window.ClipboardItem && navigator.clipboard?.write) {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([html], { type: 'text/html' }),
+              'text/plain': new Blob([plain], { type: 'text/plain' })
+            })
+          ]);
+        } else {
+          await navigator.clipboard.writeText(plain);
+        }
+        showToast('Copied cleanly!');
+      } catch (_) {
+        await navigator.clipboard.writeText(plain).catch(() => {});
+        showToast('Copied as plain text!');
+      }
+    }
+
+    function exportWordDoc() {
+      const session = getActiveSessionSafe();
+      if (!session || !session.output) return showToast('No summary to export yet.');
+      const html = buildExportHtml(session);
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(session.title || 'minuta_note').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80)}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Word (.doc) downloaded!');
+    }
+
+    function exportPdfPrint() {
+      const session = getActiveSessionSafe();
+      if (!session || !session.output) return showToast('No summary to print yet.');
+      const win = window.open('', '_blank');
+      if (!win) return showToast('Please allow popups to export PDF.');
+      win.document.open();
+      win.document.write(buildExportHtml(session));
+      win.document.close();
+      win.focus();
+      setTimeout(() => win.print(), 400);
+    }
+
+    $('copyOutputBtn').addEventListener('click', copyCleanOutput);
+    $('exportDocBtn').addEventListener('click', exportWordDoc);
+    $('exportPdfBtn').addEventListener('click', exportPdfPrint);
+    $('exportMdBtn').addEventListener('click', exportMarkdown);
+    $('transcriptSummarizeBtn').addEventListener('click', generateSummaryFromTranscript);
     $('clearUploadedFileBtn').addEventListener('click', () => {
       state.uploadedFile = null;
       state.uploadedDurationSec = 0;
