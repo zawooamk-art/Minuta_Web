@@ -429,7 +429,7 @@
       const badge = $('apiStatusBadge');
       if (state.backendUrl) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span><span class="hidden sm:inline">FastAPI Backend</span><span class="sm:hidden">Server</span>';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span><span class="hidden sm:inline">Online</span><span class="sm:hidden">Server</span>';
       } else if (state.apiKey) {
         badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
         badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="hidden sm:inline">Gemini Live Ready</span><span class="sm:hidden">Live</span>';
@@ -1479,9 +1479,9 @@ ${prevContext ? `Previous segment ended with:\n${prevContext}` : ''}`;
           $('processingDetail').textContent = 'Web Speech API မှ ဖမ်းယူထားသော စာသားများကို ထုတ်ပေးနေပါသည်';
           allTranscript = [...state.liveSpeechTranscript];
         } else if (!state.uploadedFile) {
-          throw new Error('အသံဖိုင် (Audio) ကို ဖမ်းယူပြီးပါပြီ။ သို့သော် လက်ရှိ Browser တွင် Offline Speech-to-Text မရရှိသဖြင့် ဖမ်းထားသော အသံဖိုင်ကို မြန်မာ-အင်္ဂလိပ် စာသားပြောင်းရန် API & Settings တွင် Gemini API Key (သို့) FastAPI Backend ထည့်သွင်းရန် လိုအပ်ပါသည်။');
+          throw new Error('အသံဖိုင် (Audio) ကို ဖမ်းယူပြီးပါပြီ။ သို့သော် လက်ရှိ Browser တွင် Offline Speech-to-Text မရရှိသဖြင့် ဖမ်းထားသော အသံဖိုင်ကို မြန်မာ-အင်္ဂလိပ် စာသားပြောင်းရန် API & Settings တွင် Gemini API Key (သို့) Online ထည့်သွင်းရန် လိုအပ်ပါသည်။');
         } else {
-          throw new Error('Import လုပ်ထားသော Audio ဖိုင်ကို Transcribe လုပ်ရန် API & Settings တွင် Gemini API Key (သို့) FastAPI Backend ထည့်သွင်းပေးရန် လိုအပ်ပါသည်။');
+          throw new Error('Import လုပ်ထားသော Audio ဖိုင်ကို Transcribe လုပ်ရန် API & Settings တွင် Gemini API Key (သို့) Online ထည့်သွင်းပေးရန် လိုအပ်ပါသည်။');
         }
 
         const newSession = {
@@ -1830,7 +1830,7 @@ Return valid JSON ONLY:
         return;
       }
       box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-slate-100 text-slate-700';
-      box.textContent = backendUrl ? 'Testing FastAPI Backend & Passcode...' : 'Testing connection to Gemini 3.5 Flash Lite...';
+      box.textContent = backendUrl ? 'Testing Online & Passcode...' : 'Testing connection to Gemini 3.5 Flash Lite...';
       box.classList.remove('hidden');
       try {
         const messages = [];
