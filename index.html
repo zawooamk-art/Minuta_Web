@@ -229,7 +229,7 @@
             <p class="font-semibold">Transcription / Processing Notice</p>
             <p id="errorBannerMsg" class="text-rose-700 text-xs mt-0.5 break-words myanmar-text"></p>
             <button id="errorOpenSettingsBtn" type="button" class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
-              API &amp; Settings ဖွင့်ရန်
+              Open API &amp; Settings
             </button>
           </div>
           <button id="closeErrorBannerBtn" type="button" class="text-rose-500 hover:text-rose-700 text-xs font-semibold shrink-0">Dismiss</button>
@@ -242,8 +242,8 @@
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
           </svg>
           <div class="text-xs sm:text-sm text-indigo-900">
-            <p class="font-semibold" id="processingTitle">AI ဖြင့် ဘာသာပြန်/အကျဉ်းချုပ်နေပါသည်...</p>
-            <p class="text-indigo-700 text-xs" id="processingDetail">Audio chunks များကို စစ်ဆေးနေပါသည်</p>
+            <p class="font-semibold" id="processingTitle">Processing audio...</p>
+            <p class="text-indigo-700 text-xs" id="processingDetail">Checking audio chunks</p>
           </div>
         </div>
 
@@ -253,9 +253,9 @@
         <!-- Tab 2: Bilingual Transcript -->
         <div id="tab-transcript" class="tab-panel hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-            <input id="transcriptSearchInput" type="text" placeholder="Transcript ထဲတွင် ရှာဖွေရန် (Myanmar or English)..." class="flex-1 text-xs sm:text-sm rounded-xl border border-slate-200 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                        <input id="transcriptSearchInput" type="text" placeholder="Search transcript (Myanmar or English)..." class="flex-1 text-xs sm:text-sm rounded-xl border border-slate-200 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             <button id="transcriptSummarizeBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-              Summary &amp; Note ထုတ်မည် &rarr;
+              Generate Summary &rarr;
             </button>
           </div>
           <div id="transcriptList" class="space-y-3"></div>
@@ -263,7 +263,7 @@
 
         <!-- Tab 3: Audio Chunks -->
         <div id="tab-chunks" class="tab-panel hidden space-y-3">
-          <p class="text-xs text-slate-500">Long meeting များတွင် Audio မပျောက်စေရန် အပိုင်းလိုက်ခွဲ၍ IndexedDB ထဲတွင် သိမ်းဆည်းထားပါသည်။</p>
+          <p class="text-xs text-slate-500">Long meetings are split into chunks and buffered locally in IndexedDB to prevent data loss.</p>
           <div id="chunksList" class="space-y-2"></div>
         </div>
       </div>
@@ -282,21 +282,22 @@
 
       <div class="space-y-4 text-xs sm:text-sm">
         <div>
-          <label for="backendUrlInput" class="block font-medium text-slate-700 mb-1">Online URL (Optional — 2hr+ ဖိုင်ကြီးများအတွက်)</label>
-          <input id="backendUrlInput" type="url" placeholder="https://your-minuta-backend.run.app" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Deploy လုပ်ထားသော HTTPS Backend URL ထည့်ထားပါက Audio ဖိုင်ကြီးများကို Server ပေါ်တွင် FFmpeg ဖြင့် ခွဲ၍ Transcribe + Summarize လုပ်ပေးပါမည်။</p>
+          <label for="backendUrlInput" class="block font-medium text-slate-700 mb-1">Server URL (Optional — for long 2hr+ audio)</label>
+          <input id="backendUrlInput" type="url" placeholder="https://your-minuta-backend.onrender.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Splits long audio files on the server with FFmpeg before transcribing and summarizing.</p>
         </div>
 
         <div>
-          <label for="passcodeInput" class="block font-medium text-slate-700 mb-1">Backend Access Passcode (Team / Shared Server အတွက်)</label>
-          <input id="passcodeInput" type="password" placeholder="Server Passcode ထည့်ပါ (ရှိလျှင်)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Backend တွင် Passcode သတ်မှတ်ထားပါက ဤနေရာတွင် ထည့်သွင်းပါ။ ကိုယ်ပိုင် Gemini API Key မထည့်ဘဲ Server ၏ Key ဖြင့် သုံးနိုင်ပါသည်။</p>
+          <label for="passcodeInput" class="block font-medium text-slate-700 mb-1">Access Passcode (Shared / Team Server)</label>
+          <input id="passcodeInput" type="password" placeholder="Enter server passcode (if required)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Required when your backend enforces a passcode. Lets you use the server's Gemini key without entering your own.</p>
         </div>
 
         <div>
-          <label for="apiKeyInput" class="block font-medium text-slate-700 mb-1">Gemini API Key (Optional — Direct Browser / BYOK Override)</label>
+          <label for="apiKeyInput" class="block font-medium text-slate-700 mb-1">Gemini API Key (Optional — Direct / BYOK Override)</label>
           <input id="apiKeyInput" type="password" placeholder="AQ... or AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Backend မသုံးဘဲ Browser မှ တိုက်ရိုက်သုံးရန် (သို့) Backend သုံးချိန်တွင် ကိုယ်ပိုင် API Key ဖြင့် အစားထိုးသုံးရန် ထည့်နိုင်ပါသည်။</p>
+          <p class="text-[11px] text-slate-500 mt-1">Use directly in the browser without a backend, or override the server's key with your own.</p>
+
         </div>
 
         <div>
@@ -578,7 +579,9 @@
               </div>
             </div>
             <div class="flex items-center gap-2">
-                          ${c.blobUrl ? `<audio controls src="${c.blobUrl}" class="h-7 w-40"></audio><a href="${c.blobUrl}" download="${escapeHtml(c.name || 'audio_chunk.webm')}" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">Download</a>` : ''}
+                          ${c.blobUrl ? `<audio controls src="${c.blobUrl}" class="h-7 w-40"></audio><a href="${c.blobUrl}" download="${escapeHtml(c.filename || c.name || 'audio_chunk.webm')}"
+                          
+ class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">Download</a>` : ''}
               <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">${escapeHtml(c.status)}</span>
             </div>
           </div>
@@ -1341,6 +1344,10 @@
       hideErrorBanner();
       const banner = $('processingBanner');
       banner.classList.remove('hidden');
+      $('processingTitle').textContent = 'Preparing audio upload...';
+      $('processingDetail').textContent = 'Please keep this tab open while uploading';
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      await new Promise((r) => requestAnimationFrame(r));
       $('processBtn').disabled = true;
       $('summarizeBtn').disabled = true;
 
@@ -1803,6 +1810,8 @@ Return valid JSON ONLY:
     }
 
     $('copyOutputBtn').addEventListener('click', copyCleanOutput);
+    $('processBtn').addEventListener('click', transcribeAudioOnly);
+    $('summarizeBtn').addEventListener('click', generateSummaryFromTranscript);
     $('exportDocBtn').addEventListener('click', exportWordDoc);
     $('exportPdfBtn').addEventListener('click', exportPdfPrint);
     $('exportMdBtn').addEventListener('click', exportMarkdown);
