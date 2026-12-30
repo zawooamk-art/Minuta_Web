@@ -368,6 +368,57 @@
       isProcessing: false
     };
 
+    const HISTORY_STORAGE_KEY = 'minuta_web_sessions_v1';
+    const MAX_HISTORY_SESSIONS = 25;
+
+    function sanitizeSessionForStorage(s) {
+      return {
+        id: s.id,
+        title: s.title || 'Untitled Session',
+        mode: s.mode || 'meeting',
+        language: s.language || 'mm-en',
+        createdAt: s.createdAt || '',
+        durationSec: s.durationSec || 0,
+        chunks: (s.chunks || []).map((c) => ({
+          id: c.id,
+          index: c.index,
+          label: c.label,
+          durationSec: c.durationSec || 0,
+          status: c.status || 'Saved'
+        })),
+        transcript: Array.isArray(s.transcript) ? s.transcript : [],
+        output: s.output || { summary: '', discussions: [], decisions: [], actionItems: [] }
+      };
+    }
+
+    function saveSessionsToHistory() {
+      try {
+        let toSave = state.sessions.slice(0, MAX_HISTORY_SESSIONS).map(sanitizeSessionForStorage);
+        while (toSave.length > 0) {
+          try {
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(toSave));
+            return;
+          } catch (quotaErr) {
+            // Drop oldest session and retry if browser storage quota is full
+            toSave.pop();
+          }
+        }
+        localStorage.removeItem(HISTORY_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function loadSessionsFromHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          state.sessions = parsed;
+          state.activeSessionId = parsed[0]?.id || null;
+        }
+      } catch (e) {}
+    }
+
     try {
       const savedBackend = localStorage.getItem('scribemm_backend_url');
       const savedPasscode = localStorage.getItem('scribemm_passcode');
@@ -378,6 +429,7 @@
       if (savedKey) state.apiKey = savedKey;
       if (savedInterval) state.chunkIntervalSec = parseInt(savedInterval, 10) || 600;
     } catch (e) {}
+    loadSessionsFromHistory();
 
     // =========================================================================
     // 2. INDEXEDDB BUFFERING FOR LONG MEETINGS
@@ -1475,6 +1527,7 @@
           $('transcriptSearchInput').value = '';
           state.sessions.unshift(doneSession);
           state.activeSessionId = doneSession.id;
+          saveSessionsToHistory();
           renderSessionsList();
           renderActiveSession();
           switchTab('output');
@@ -1549,6 +1602,7 @@ ${prevContext ? `Previous segment ended with:\n${prevContext}` : ''}`;
         $('transcriptSearchInput').value = '';
         state.sessions.unshift(newSession);
         state.activeSessionId = newSession.id;
+        saveSessionsToHistory();
         renderSessionsList();
         renderActiveSession();
         switchTab('transcript');
@@ -1649,6 +1703,7 @@ Return valid JSON ONLY:
           session.output = localSummarizeTranscript(session.transcript, mode);
         }
 
+        saveSessionsToHistory();
         renderSessionsList();
         renderActiveSession();
         switchTab('output');
@@ -1993,6 +2048,7 @@ Return valid JSON ONLY:
         if (state.activeSessionId === delId) {
           state.activeSessionId = state.sessions[0]?.id || null;
         }
+        saveSessionsToHistory();
         renderSessionsList();
         if (state.activeSessionId) {
           renderActiveSession();
@@ -2016,6 +2072,7 @@ Return valid JSON ONLY:
       const session = state.sessions.find((s) => s.id === state.activeSessionId);
       if (session) {
         session.title = e.target.value;
+        saveSessionsToHistory();
         renderSessionsList();
       }
     });
