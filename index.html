@@ -253,10 +253,21 @@
         <!-- Tab 2: Bilingual Transcript -->
         <div id="tab-transcript" class="tab-panel hidden space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <input id="transcriptSearchInput" type="text" placeholder="Search transcript (Myanmar or English)..." class="flex-1 text-xs sm:text-sm rounded-xl border border-slate-200 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <button id="transcriptSummarizeBtn" type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-              Generate Summary &rarr;
-            </button>
+            <input id="transcriptSearchInput" type="text" placeholder="Search transcript (Myanmar or English)..." class="flex-1 text-xs sm:text-sm rounded-xl border border-slate-200 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button id="copyTranscriptBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                Copy
+              </button>
+              <button id="exportTxDocBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition">
+                Transcript Word
+              </button>
+              <button id="exportTxPdfBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition">
+                Transcript PDF
+              </button>
+              <button id="transcriptSummarizeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                Generate Summary &rarr;
+              </button>
+            </div>
           </div>
           <div id="transcriptList" class="space-y-3"></div>
         </div>
@@ -353,7 +364,8 @@
       animFrameId: null,
       speechRecognition: null,
       liveSpeechTranscript: [],
-      wakeLock: null
+      wakeLock: null,
+      isProcessing: false
     };
 
     try {
@@ -1399,13 +1411,36 @@
           const { job_id } = await postResp.json();
 
           let jobData = null;
+          let consecutivePollErrors = 0;
+          const MAX_POLL_RETRIES = 6;
           while (true) {
-            await new Promise((r) => setTimeout(r, 2000));
-            const pollResp = await fetch(`${base}/api/jobs/${encodeURIComponent(job_id)}`, {
-              headers: getBackendHeaders()
-            });
+            await new Promise((r) => setTimeout(r, 2500));
+            let pollResp;
+            try {
+              pollResp = await fetch(`${base}/api/jobs/${encodeURIComponent(job_id)}`, {
+                headers: getBackendHeaders()
+              });
+            } catch (netErr) {
+              consecutivePollErrors++;
+              if (consecutivePollErrors > MAX_POLL_RETRIES) {
+                throw new Error('အင်တာနက်လိုင်း ပြတ်တောက်နေပါသည်။ လိုင်းပြန်ကောင်းလျှင် ထပ်စမ်းပါ။');
+              }
+              $('processingDetail').textContent = `အင်တာနက်လိုင်း ပြန်ချိတ်နေပါသည် (${consecutivePollErrors}/${MAX_POLL_RETRIES})...`;
+              await new Promise((r) => setTimeout(r, 1500 * consecutivePollErrors));
+              continue;
+            }
             if (pollResp.status === 401) throw new Error('Backend Passcode မှားနေပါသည်။');
+            if (pollResp.status >= 500 || pollResp.status === 429) {
+              consecutivePollErrors++;
+              if (consecutivePollErrors > MAX_POLL_RETRIES) {
+                throw new Error(`Server ယာယီအလုပ်ရှုပ်နေပါသည် (${pollResp.status})။ ခဏနေမှ ထပ်စမ်းပါ။`);
+              }
+              $('processingDetail').textContent = `Server ပြန်ချိတ်နေပါသည် (${consecutivePollErrors}/${MAX_POLL_RETRIES})...`;
+              await new Promise((r) => setTimeout(r, 1500 * consecutivePollErrors));
+              continue;
+            }
             if (!pollResp.ok) throw new Error(`Job poll failed (${pollResp.status})`);
+            consecutivePollErrors = 0;
             jobData = await pollResp.json();
 
             if (jobData.stage === 'failed') {
@@ -1442,7 +1477,7 @@
           state.activeSessionId = doneSession.id;
           renderSessionsList();
           renderActiveSession();
-          switchTab('transcript');
+          switchTab('output');
           showToast('Server မှ Full Transcript နှင့် Summary ထုတ်ပြီးပါပြီ');
           return;
         } else if (state.apiKey) {
@@ -1629,7 +1664,7 @@ Return valid JSON ONLY:
     // =========================================================================
     // 7. EXPORT & CLIPBOARD
     // =========================================================================
-    function buildMarkdown(session) {
+    function buildMarkdown(session, { includeTranscript = false } = {}) {
       const o = session.output;
       let md = `# ${session.title}\n`;
       md += `- **Mode:** ${session.mode === 'meeting' ? 'Meeting Note' : 'General Summary'}\n`;
@@ -1645,7 +1680,9 @@ Return valid JSON ONLY:
         md += `## Action Items\n| Owner | Task | Deadline |\n|---|---|---|\n`;
         md += o.actionItems.map((i) => `| ${i.owner} | ${i.task} | ${i.deadline} |`).join('\n') + '\n\n';
       }
-      md += `## Bilingual Transcript\n` + session.transcript.map((t) => `- **[${t.time}] ${t.speaker}:** ${t.text}`).join('\n');
+      if (includeTranscript && session.transcript?.length) {
+        md += `## Bilingual Transcript\n` + session.transcript.map((t) => `- **[${t.time}] ${t.speaker}:** ${t.text}`).join('\n');
+      }
       return md;
     }
 
@@ -1699,36 +1736,40 @@ Return valid JSON ONLY:
       return state.sessions.find((s) => s.id === state.activeSessionId) || null;
     }
 
-    function buildExportHtml(session, { includeTranscript = true } = {}) {
+    function buildExportHtml(session, { includeTranscript = false, transcriptOnly = false } = {}) {
       const o = session.output || {};
       const isSummary = session.mode === 'summary';
       const discTitle = isSummary ? 'Key Takeaways' : 'Key Points';
-      const modeLabel = isSummary ? 'General Summary' : 'Meeting Note';
+      const modeLabel = transcriptOnly ? 'Full Transcript' : (isSummary ? 'General Summary' : 'Meeting Note');
       const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
       let body = `<div class="doc-header">`;
       body += `<div class="brand">MINUTA &middot; ${modeLabel.toUpperCase()}</div>`;
       body += `<h1>${escapeHtml(session.title || 'Minuta Note')}</h1>`;
       body += `<p class="meta"><strong>Duration:</strong> ${formatTime(session.durationSec || 0)} &nbsp;&bull;&nbsp; <strong>Exported:</strong> ${dateStr}</p>`;
       body += `</div>`;
-      if (o.summary) {
-        body += `<div class="summary-box"><h2>Executive Summary</h2><p>${escapeHtml(o.summary)}</p></div>`;
+      if (!transcriptOnly) {
+        if (o.summary) {
+          body += `<div class="summary-box"><h2>Executive Summary</h2><p>${escapeHtml(o.summary)}</p></div>`;
+        }
+        if (o.discussions?.length) {
+          body += `<h2>${discTitle}</h2><ul>` + o.discussions.map((d) => {
+            const clean = escapeHtml(d).replace(/^\[([^\]]+)\]\s*/, '<strong>$1:</strong> ');
+            return `<li>${clean}</li>`;
+          }).join('') + `</ul>`;
+        }
+        if (!isSummary && o.decisions?.length) {
+          body += `<h2>Key Decisions</h2><ul class="decisions">` + o.decisions.map((d) => `<li>${escapeHtml(d)}</li>`).join('') + `</ul>`;
+        }
+        if (!isSummary && o.actionItems?.length) {
+          body += `<h2>Action Items</h2><table><thead><tr><th style="width:22%;">Owner</th><th>Task</th><th style="width:18%;">Deadline</th></tr></thead><tbody>` +
+            o.actionItems.map((a) => `<tr><td><strong>${escapeHtml(a.owner || '-')}</strong></td><td>${escapeHtml(a.task || a.item || '-')}</td><td>${escapeHtml(a.deadline || a.due || 'TBD')}</td></tr>`).join('') +
+            `</tbody></table>`;
+        }
       }
-      if (o.discussions?.length) {
-        body += `<h2>${discTitle}</h2><ul>` + o.discussions.map((d) => {
-          const clean = escapeHtml(d).replace(/^\[([^\]]+)\]\s*/, '<strong>$1:</strong> ');
-          return `<li>${clean}</li>`;
-        }).join('') + `</ul>`;
-      }
-      if (!isSummary && o.decisions?.length) {
-        body += `<h2>Key Decisions</h2><ul class="decisions">` + o.decisions.map((d) => `<li>${escapeHtml(d)}</li>`).join('') + `</ul>`;
-      }
-      if (!isSummary && o.actionItems?.length) {
-        body += `<h2>Action Items</h2><table><thead><tr><th style="width:22%;">Owner</th><th>Task</th><th style="width:18%;">Deadline</th></tr></thead><tbody>` +
-          o.actionItems.map((a) => `<tr><td><strong>${escapeHtml(a.owner || '-')}</strong></td><td>${escapeHtml(a.task || a.item || '-')}</td><td>${escapeHtml(a.deadline || a.due || 'TBD')}</td></tr>`).join('') +
-          `</tbody></table>`;
-      }
-      if (includeTranscript && session.transcript?.length) {
-        body += `<div class="transcript-section"><h2>Full Transcript</h2>` + session.transcript.map((t) => `<p class="tx-line"><span class="tx-meta">[${escapeHtml(t.time || '')}] ${escapeHtml(t.speaker || '')}:</span> ${escapeHtml(t.text || '')}</p>`).join('') + `</div>`;
+      if ((transcriptOnly || includeTranscript) && session.transcript?.length) {
+        const txClass = transcriptOnly ? 'transcript-only' : 'transcript-section';
+        body += `<div class="${txClass}">` + (transcriptOnly ? '' : '<h2>Full Transcript</h2>') +
+          session.transcript.map((t) => `<p class="tx-line"><span class="tx-meta">[${escapeHtml(t.time || '')}] ${escapeHtml(t.speaker || '')}:</span> ${escapeHtml(t.text || '')}</p>`).join('') + `</div>`;
       }
       const css = `
         @page { size: A4; margin: 15mm 14mm; }
@@ -1751,7 +1792,8 @@ Return valid JSON ONLY:
         th { background: #f1f5f9; font-weight: 700; color: #334155; }
         th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
         .transcript-section { page-break-before: always; break-before: page; }
-        .tx-line { margin: 4px 0; font-size: 9.2pt; line-height: 1.65; break-inside: avoid; page-break-inside: avoid; }
+        .transcript-only { margin-top: 4px; }
+        .tx-line { margin: 2px 0; font-size: 9pt; line-height: 1.5; break-inside: avoid; page-break-inside: avoid; }
         .tx-meta { color: #3730a3; font-weight: 600; }
         @media print { body { padding: 0; max-width: none; } }
       `;
@@ -1810,26 +1852,48 @@ Return valid JSON ONLY:
       }
     }
 
-    function exportWordDoc() {
+    function buildTranscriptPlainText(session) {
+      if (!session?.transcript?.length) return '';
+      return session.transcript.map((t) => `[${t.time || ''}] ${t.speaker || ''}: ${t.text || ''}`).join('\n');
+    }
+
+    async function copyTranscriptText() {
       const session = getActiveSessionSafe();
-      if (!session || !session.output) return showToast('No summary to export yet.');
-      const html = buildExportHtml(session);
+      const plain = buildTranscriptPlainText(session);
+      if (!plain) return showToast('No transcript to copy yet.');
+      try {
+        await navigator.clipboard.writeText(plain);
+        showToast('Transcript copied!');
+      } catch (_) {
+        fallbackCopy(plain);
+      }
+    }
+
+    function exportWordDoc({ transcriptOnly = false } = {}) {
+      const session = getActiveSessionSafe();
+      if (!session) return showToast('No active session yet.');
+      if (transcriptOnly && !session.transcript?.length) return showToast('No transcript to export yet.');
+      if (!transcriptOnly && !session.output) return showToast('No summary to export yet.');
+      const html = buildExportHtml(session, { includeTranscript: false, transcriptOnly });
       const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${(session.title || 'minuta_note').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 80)}.doc`;
+      const base = (session.title || 'minuta_note').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 70);
+      a.download = transcriptOnly ? `${base}_Transcript.doc` : `${base}.doc`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('Word (.doc) downloaded!');
+      showToast(transcriptOnly ? 'Transcript Word (.doc) downloaded!' : 'Meeting Note Word (.doc) downloaded!');
     }
 
-    function exportPdfPrint() {
+    function exportPdfPrint({ transcriptOnly = false } = {}) {
       const session = getActiveSessionSafe();
-      if (!session || !session.output) return showToast('No summary to print yet.');
-      const htmlContent = buildExportHtml(session, { includeTranscript: true });
+      if (!session) return showToast('No active session yet.');
+      if (transcriptOnly && !session.transcript?.length) return showToast('No transcript to print yet.');
+      if (!transcriptOnly && !session.output) return showToast('No summary to print yet.');
+      const htmlContent = buildExportHtml(session, { includeTranscript: false, transcriptOnly });
       let frame = document.getElementById('minutaPrintFrame');
       if (frame) frame.remove();
       frame = document.createElement('iframe');
@@ -1863,9 +1927,12 @@ Return valid JSON ONLY:
     $('copyOutputBtn').addEventListener('click', copyCleanOutput);
     $('processBtn').addEventListener('click', transcribeAudioOnly);
     $('summarizeBtn').addEventListener('click', generateSummaryFromTranscript);
-    $('exportDocBtn').addEventListener('click', exportWordDoc);
-    $('exportPdfBtn').addEventListener('click', exportPdfPrint);
+    $('exportDocBtn').addEventListener('click', () => exportWordDoc({ transcriptOnly: false }));
+    $('exportPdfBtn').addEventListener('click', () => exportPdfPrint({ transcriptOnly: false }));
     $('exportMdBtn').addEventListener('click', exportMarkdown);
+    $('copyTranscriptBtn').addEventListener('click', copyTranscriptText);
+    $('exportTxDocBtn').addEventListener('click', () => exportWordDoc({ transcriptOnly: true }));
+    $('exportTxPdfBtn').addEventListener('click', () => exportPdfPrint({ transcriptOnly: true }));
     $('transcriptSummarizeBtn').addEventListener('click', generateSummaryFromTranscript);
     $('clearUploadedFileBtn').addEventListener('click', () => {
       state.uploadedFile = null;
@@ -2060,6 +2127,13 @@ Return valid JSON ONLY:
     renderSessionsList();
     renderActiveSession();
     drawWaveform(false);
+
+    window.addEventListener('beforeunload', (e) => {
+      if (state.isRecording || state.isProcessing) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
   </script>
 </body>
 </html>
