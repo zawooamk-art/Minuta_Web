@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minuta — Myanmar &amp; English Meeting Note App</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .myanmar-text {
+      font-family: 'Noto Sans Myanmar', 'Inter', sans-serif;
+      line-height: 1.85;
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.12); }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Minuta</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block truncate">Meeting Notes</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+          <span class="hidden sm:inline">Demo Mode</span>
+          <span class="sm:hidden">Demo</span>
+        </span>
+        <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>API &amp; Settings</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- Left Column: Recorder & Session List -->
+    <section class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Recorder Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-slate-900">Recorder</h2>
+          <span id="recStateLabel" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Ready</span>
+        </div>
+
+        <!-- Mode & Language Selectors -->
+        <div class="grid grid-cols-2 gap-2 mb-4">
+          <div>
+            <label for="modeSelect" class="block text-[11px] font-medium text-slate-500 mb-1">Output Mode</label>
+            <select id="modeSelect" class="w-full text-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="meeting">Meeting Note</option>
+              <option value="summary">General Summary</option>
+            </select>
+          </div>
+          <div>
+            <label for="langSelect" class="block text-[11px] font-medium text-slate-500 mb-1">Language</label>
+            <select id="langSelect" class="w-full text-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="bilingual">Myanmar + English</option>
+              <option value="my">Myanmar Only</option>
+              <option value="en">English Only</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Timer & Waveform -->
+        <div class="bg-slate-900 rounded-xl p-4 text-white mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+              <span id="timerDisplay" class="text-2xl font-mono font-semibold tracking-wider">00:00:00</span>
+            </div>
+            <span id="chunkBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">
+              Chunk #0
+            </span>
+          </div>
+          <canvas id="waveformCanvas" class="w-full h-14 rounded-lg bg-slate-950/60"></canvas>
+          <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
+            <span id="storageStatus">Auto-save Ready</span>
+            <span id="chunkIntervalLabel">10 min / chunk</span>
+          </div>
+        </div>
+        <!-- Audio Source Selector -->
+        <div class="mb-3">
+          <label for="audioSourceSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Audio Source</label>
+          <select id="audioSourceSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="mic">Microphone Only</option>
+            <option value="meeting_tab">Online Meeting / Webinar (Tab Audio + Mic)</option>
+          </select>
+        </div>
+        <!-- Record Controls -->
+        <div class="flex items-center gap-2 mb-3">
+          <button id="recordBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" /></svg>
+            <span>Start Recording</span>
+          </button>
+          <button id="pauseBtn" type="button" disabled class="px-3 py-2.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            Pause
+          </button>
+          <button id="stopBtn" type="button" disabled class="px-3 py-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            Stop
+          </button>
+        </div>
+
+        <!-- Upload Audio & 2-Step Process Actions -->
+        <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
+          <label class="w-full cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-dashed border-slate-300 text-slate-600 hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50/40 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+            </svg>
+            <span>Upload Audio</span>
+            <input id="audioUploadInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,.mp4" class="hidden" />
+          </label>
+
+          <div id="uploadedFileInfo" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="uploadedFileName" class="font-semibold text-slate-800 truncate flex-1"></span>
+              <span id="uploadedFileMeta" class="text-slate-500 shrink-0"></span>
+              <button id="clearUploadedFileBtn" type="button" title="Remove file" class="text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
+            </div>
+            <audio id="uploadedAudioPlayer" controls class="w-full h-8"></audio>
+          </div>
+
+          <button id="processBtn" type="button" disabled class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition">
+            <span>Transcribe Audio</span>
+          </button>
+
+          <button id="summarizeBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition">
+            <span>Generate Summary</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Saved Sessions List -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex-1 flex flex-col min-h-[240px]">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-slate-900">Sessions</h2>
+          <span id="sessionCount" class="text-xs text-slate-500">0 items</span>
+        </div>
+        <div id="sessionsList" class="space-y-2 overflow-y-auto max-h-[340px] pr-1"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Output Workspace -->
+    <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[540px]">
+
+      <!-- Active Session Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-3 bg-slate-50/60">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="activeModeBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-700">Meeting Note</span>
+            <span id="activeLangBadge" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-100 text-emerald-700">MM + EN</span>
+            <span id="activeDurationBadge" class="text-[11px] text-slate-500">00:00</span>
+          </div>
+          <textarea id="activeTitleInput" rows="2" placeholder="Session Title..." class="w-full bg-transparent text-base sm:text-lg font-bold text-slate-900 leading-snug resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-md px-1 -ml-1"></textarea>
+        </div>
+
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+          <button id="copyOutputBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition shadow-xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span>Copy</span>
+          </button>
+          <button id="exportDocBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
+            <span>Word</span>
+          </button>
+          <button id="exportPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-white hover:bg-slate-900 transition shadow-xs">
+            <span>PDF</span>
+          </button>
+          <button id="exportMdBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
+            <span>.md</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-4 sm:px-5 border-b border-slate-200 flex items-center gap-4 bg-white overflow-x-auto">
+        <button data-tab="output" type="button" class="tab-btn py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">
+          Summary
+        </button>
+        <button data-tab="transcript" type="button" class="tab-btn py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          Transcript
+        </button>
+        <button data-tab="chunks" type="button" class="tab-btn py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+          Audio (<span id="tabChunkCount">0</span>)
+        </button>
+      </div>
+
+      <!-- Tab Content Area -->
+      <div class="flex-1 p-4 sm:p-6 overflow-y-auto">
+        <!-- Error Banner -->
+        <div id="errorBanner" class="hidden mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start justify-between gap-3">
+          <div class="text-xs sm:text-sm text-rose-900 flex-1">
+            <p class="font-semibold">Transcription / Processing Notice</p>
+            <p id="errorBannerMsg" class="text-rose-700 text-xs mt-0.5 break-words myanmar-text"></p>
+            <button id="errorOpenSettingsBtn" type="button" class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+              Open API &amp; Settings
+            </button>
+          </div>
+          <button id="closeErrorBannerBtn" type="button" class="text-rose-500 hover:text-rose-700 text-xs font-semibold shrink-0">Dismiss</button>
+        </div>
+
+        <!-- Processing Banner -->
+        <div id="processingBanner" class="hidden mb-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-3">
+          <svg class="w-5 h-5 text-indigo-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <div class="text-xs sm:text-sm text-indigo-900">
+            <p class="font-semibold" id="processingTitle">Processing audio...</p>
+            <p class="text-indigo-700 text-xs" id="processingDetail">Checking audio chunks</p>
+          </div>
+        </div>
+
+        <!-- Tab 1: Myanmar Output -->
+        <div id="tab-output" class="tab-panel space-y-5"></div>
+
+        <!-- Tab 2: Bilingual Transcript -->
+        <div id="tab-transcript" class="tab-panel hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input id="transcriptSearchInput" type="text" placeholder="Search transcript (Myanmar or English)..." class="flex-1 text-xs sm:text-sm rounded-xl border border-slate-200 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button id="copyTranscriptBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+                Copy
+              </button>
+              <button id="exportTxDocBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition">
+                Transcript Word
+              </button>
+              <button id="exportTxPdfBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition">
+                Transcript PDF
+              </button>
+              <button id="transcriptSummarizeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                Generate Summary &rarr;
+              </button>
+            </div>
+          </div>
+          <div id="transcriptList" class="space-y-3"></div>
+        </div>
+
+        <!-- Tab 3: Audio Chunks -->
+        <div id="tab-chunks" class="tab-panel hidden space-y-3">
+          <p class="text-xs text-slate-500">Long meetings are split into chunks and buffered locally in IndexedDB to prevent data loss.</p>
+          <div id="chunksList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold text-slate-900">AI &amp; Recording Settings</h3>
+        <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs sm:text-sm">
+        <div>
+          <label for="backendUrlInput" class="block font-medium text-slate-700 mb-1">Server URL (Optional — for long 2hr+ audio)</label>
+          <input id="backendUrlInput" type="url" placeholder="https://your-minuta-backend.onrender.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Splits long audio files on the server with FFmpeg before transcribing and summarizing.</p>
+        </div>
+
+        <div>
+          <label for="passcodeInput" class="block font-medium text-slate-700 mb-1">Access Passcode (Shared / Team Server)</label>
+          <input id="passcodeInput" type="password" placeholder="Enter server passcode (if required)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Required when your backend enforces a passcode. Lets you use the server's Gemini key without entering your own.</p>
+        </div>
+
+        <div>
+          <label for="apiKeyInput" class="block font-medium text-slate-700 mb-1">Gemini API Key (Optional — Direct / BYOK Override)</label>
+          <input id="apiKeyInput" type="password" placeholder="AQ... or AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p class="text-[11px] text-slate-500 mt-1">Use directly in the browser without a backend, or override the server's key with your own.</p>
+
+        </div>
+
+        <div>
+          <label for="chunkDurationSelect" class="block font-medium text-slate-700 mb-1">Long Meeting Chunk Interval</label>
+          <select id="chunkDurationSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="60">1 minute (Demo / Testing)</option>
+            <option value="300">5 minutes</option>
+            <option value="600" selected>10 minutes (Recommended for Long Meetings)</option>
+            <option value="900">15 minutes</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="apiTestResult" class="hidden mt-3 p-2.5 rounded-xl text-xs"></div>
+
+      <div class="mt-5 flex items-center justify-between gap-2">
+        <button id="testApiKeyBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Test Connection</button>
+        <div class="flex items-center gap-2">
+          <button id="clearApiKeyBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition">Clear Key</button>
+          <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition"></div>
+
+  <script>
+    // =========================================================================
+    // 1. STATE & SAMPLE DATA
+    // =========================================================================
+    const SAMPLE_SESSIONS = [];
+    const state = {
+      sessions: [...SAMPLE_SESSIONS],
+            activeSessionId: SAMPLE_SESSIONS[0]?.id || null,
+      activeTab: 'output',
+      backendUrl: 'https://minuta-backend-c96l.onrender.com',
+      passcode: '',
+      apiKey: '',
+      chunkIntervalSec: 600,
+      isRecording: false,
+      isPaused: false,
+      elapsedSec: 0,
+      currentChunkSec: 0,
+      recordedChunks: [],
+      uploadedFile: null,
+      mediaRecorder: null,
+      mediaStream: null,
+      audioContext: null,
+      analyser: null,
+      timerInterval: null,
+      animFrameId: null,
+      speechRecognition: null,
+      liveSpeechTranscript: [],
+      wakeLock: null,
+      isProcessing: false
+    };
+
+    const HISTORY_STORAGE_KEY = 'minuta_web_sessions_v1';
+    const MAX_HISTORY_SESSIONS = 25;
+
+    function sanitizeSessionForStorage(s) {
+      return {
+        id: s.id,
+        title: s.title || 'Untitled Session',
+        mode: s.mode || 'meeting',
+        language: s.language || 'mm-en',
+        createdAt: s.createdAt || '',
+        durationSec: s.durationSec || 0,
+        chunks: (s.chunks || []).map((c) => ({
+          id: c.id,
+          index: c.index,
+          label: c.label,
+          durationSec: c.durationSec || 0,
+          status: c.status || 'Saved'
+        })),
+        transcript: Array.isArray(s.transcript) ? s.transcript : [],
+        output: s.output || { summary: '', discussions: [], decisions: [], actionItems: [] }
+      };
+    }
+
+    function saveSessionsToHistory() {
+      try {
+        let toSave = state.sessions.slice(0, MAX_HISTORY_SESSIONS).map(sanitizeSessionForStorage);
+        while (toSave.length > 0) {
+          try {
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(toSave));
+            return;
+          } catch (quotaErr) {
+            // Drop oldest session and retry if browser storage quota is full
+            toSave.pop();
+          }
+        }
+        localStorage.removeItem(HISTORY_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function loadSessionsFromHistory() {
+      try {
+        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          state.sessions = parsed;
+          state.activeSessionId = parsed[0]?.id || null;
+        }
+      } catch (e) {}
+    }
+
+    try {
+      const savedBackend = localStorage.getItem('scribemm_backend_url');
+      const savedPasscode = localStorage.getItem('scribemm_passcode');
+      const savedKey = localStorage.getItem('scribemm_api_key');
+      const savedInterval = localStorage.getItem('scribemm_chunk_sec');
+      if (savedBackend !== null) state.backendUrl = savedBackend;
+      if (savedPasscode) state.passcode = savedPasscode;
+      if (savedKey) state.apiKey = savedKey;
+      if (savedInterval) state.chunkIntervalSec = parseInt(savedInterval, 10) || 600;
+    } catch (e) {}
+    loadSessionsFromHistory();
+
+    // =========================================================================
+    // 2. INDEXEDDB BUFFERING FOR LONG MEETINGS
+    // =========================================================================
+    let dbPromise = null;
+    function getDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open('ScribeMM_AudioStore', 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains('chunks')) {
+              db.createObjectStore('chunks', { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (err) {
+          resolve(null);
+        }
+      });
+      return dbPromise;
+    }
+
+    async function saveChunkToDB(chunkRecord) {
+      const db = await getDB();
+      if (!db) return;
+      try {
+        const tx = db.transaction('chunks', 'readwrite');
+        tx.objectStore('chunks').put(chunkRecord);
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. DOM HELPERS & UTILITIES
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+
+    function formatTime(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.floor(sec % 60);
+      return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
+    }
+
+    function showToast(msg) {
+      const toast = $('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function getBackendHeaders(extra = {}, passcodeOverride = null, keyOverride = null) {
+      const headers = { ...extra };
+      const pass = passcodeOverride !== null ? passcodeOverride : state.passcode;
+      const key = keyOverride !== null ? keyOverride : state.apiKey;
+      if (pass) headers['X-Passcode'] = pass;
+      if (key) headers['X-Gemini-Key'] = key;
+      return headers;
+    }
+
+    function updateApiBadge() {
+      const badge = $('apiStatusBadge');
+      if (state.backendUrl) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span><span class="hidden sm:inline">Online</span><span class="sm:hidden">Server</span>';
+      } else if (state.apiKey) {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="hidden sm:inline">Gemini Live Ready</span><span class="sm:hidden">Live</span>';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="hidden sm:inline">Demo Mode</span><span class="sm:hidden">Demo</span>';
+      }
+      $('chunkIntervalLabel').textContent = `${Math.round(state.chunkIntervalSec / 60)} min / chunk`;
+    }
+
+    // =========================================================================
+    // 4. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderSessionsList() {
+      const list = $('sessionsList');
+      $('sessionCount').textContent = `${state.sessions.length} items`;
+      list.innerHTML = state.sessions.map((s) => {
+        const isActive = s.id === state.activeSessionId;
+        const modeLabel = s.mode === 'meeting' ? 'Meeting' : 'Summary';
+        const modeColor = s.mode === 'meeting' ? 'bg-indigo-100 text-indigo-700' : 'bg-teal-100 text-teal-700';
+        return `
+          <div class="session-item group relative w-full text-left p-3 rounded-xl border transition cursor-pointer ${isActive ? 'border-indigo-500 bg-indigo-50/50 shadow-xs' : 'border-slate-200 hover:border-slate-300 bg-white'}" data-session-id="${s.id}">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${modeColor}">${modeLabel}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-slate-400">${formatTime(s.durationSec)}</span>
+                <button type="button" data-delete-id="${s.id}" title="Delete session" class="delete-session-btn opacity-60 hover:opacity-100 text-slate-400 hover:text-rose-600 text-xs px-1">✕</button>
+              </div>
+            </div>
+            <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(s.title)}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.createdAt)} • ${s.chunks.length} chunk(s)</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderActiveSession() {
+      const session = state.sessions.find((s) => s.id === state.activeSessionId);
+      if (!session) return;
+
+      $('activeTitleInput').value = session.title;
+      $('activeModeBadge').textContent = session.mode === 'meeting' ? 'Meeting Note' : 'General Summary';
+      $('activeModeBadge').className = session.mode === 'meeting'
+        ? 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-700'
+        : 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-100 text-teal-700';
+
+      const langMap = { bilingual: 'MM + EN', my: 'Myanmar', en: 'English' };
+      $('activeLangBadge').textContent = langMap[session.language] || 'MM + EN';
+      $('activeDurationBadge').textContent = formatTime(session.durationSec);
+      $('tabChunkCount').textContent = session.chunks.length;
+
+      const out = session.output;
+      const outEl = $('tab-output');
+      let html = `
+        <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Executive Summary</h3>
+          <p class="text-sm text-slate-800 myanmar-text">${escapeHtml(out.summary)}</p>
+        </div>
+      `;
+
+      if (out.discussions && out.discussions.length > 0) {
+        html += `
+          <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">${session.mode === 'summary' ? 'Key Takeaways' : 'Key Points'}</h3>
+            <ul class="space-y-2">
+              ${out.discussions.map((d) => `
+                <li class="flex items-start gap-2.5 text-sm text-slate-800 myanmar-text bg-white p-3 rounded-xl border border-slate-100 shadow-2xs">
+                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2.5 shrink-0"></span>
+                  <span>${escapeHtml(d).replace(/^\[([^\]]+)\]\s*/, '<strong class="text-slate-900 font-semibold">$1:</strong> ')}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      if (session.mode === 'meeting' && out.decisions && out.decisions.length > 0) {
+        html += `
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2.5">ဆုံးဖြတ်ချက်များ (Key Decisions)</h3>
+            <ul class="space-y-2">
+              ${out.decisions.map((dec) => `
+                <li class="flex items-start gap-2.5 text-sm text-emerald-950 myanmar-text bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
+                  <svg class="w-4 h-4 text-emerald-600 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+                  <span>${escapeHtml(dec)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      if (session.mode === 'meeting' && out.actionItems && out.actionItems.length > 0) {
+        html += `
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Action Items</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 px-3 font-semibold">Owner</th>
+                    <th class="py-2.5 px-3 font-semibold">လုပ်ဆောင်ရန် (Task)</th>
+                    <th class="py-2.5 px-3 font-semibold">သတ်မှတ်ရက် (Due)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                  ${out.actionItems.map((item) => `
+                    <tr>
+                      <td class="py-2.5 px-3 font-medium text-indigo-700 whitespace-nowrap">${escapeHtml(item.owner)}</td>
+                      <td class="py-2.5 px-3 text-slate-800 myanmar-text">${escapeHtml(item.task)}</td>
+                      <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(item.deadline)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
+      outEl.innerHTML = html;
+      renderTranscript(session);
+
+      const chunksEl = $('chunksList');
+      if (session.chunks.length === 0) {
+        chunksEl.innerHTML = '<p class="text-xs text-slate-400">No audio chunks stored for this session.</p>';
+      } else {
+        chunksEl.innerHTML = session.chunks.map((c) => `
+          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-xs">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">#${c.index}</span>
+              <div>
+                <p class="font-semibold text-slate-800">Audio Segment ${c.index}</p>
+                <p class="text-slate-500">${formatTime(c.durationSec)} • ${c.sizeKB} KB</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+                          ${c.blobUrl ? `<audio controls src="${c.blobUrl}" class="h-7 w-40"></audio><a href="${c.blobUrl}" download="${escapeHtml(c.filename || c.name || 'audio_chunk.webm')}"
+                          
+ class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">Download</a>` : ''}
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">${escapeHtml(c.status)}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderTranscript(session) {
+      const query = $('transcriptSearchInput').value.trim().toLowerCase();
+      const filtered = session.transcript.filter((t) =>
+        !query || t.text.toLowerCase().includes(query) || t.speaker.toLowerCase().includes(query)
+      );
+      const list = $('transcriptList');
+      if (filtered.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">ကိုက်ညီသော စာသားမတွေ့ပါ။</p>';
+        return;
+      }
+      list.innerHTML = filtered.map((t) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold text-indigo-700">${escapeHtml(t.speaker)}</span>
+            <span class="text-[11px] font-mono text-slate-400">${escapeHtml(t.time)}</span>
+          </div>
+          <p class="text-sm text-slate-800 myanmar-text">${escapeHtml(t.text)}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. RECORDING & WAVEFORM ENGINE (LONG-MEETING SAFE)
+    // =========================================================================
+    function drawWaveform(isLive) {
+      const canvas = $('waveformCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.clientWidth || 300;
+      const h = canvas.height = canvas.clientHeight || 56;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!isLive || !state.analyser || state.isPaused) {
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+        return;
+      }
+
+      const data = new Uint8Array(state.analyser.frequencyBinCount);
+      state.analyser.getByteFrequencyData(data);
+      const barCount = 36;
+      const barWidth = (w / barCount) * 0.65;
+      const gap = w / barCount;
+
+      for (let i = 0; i < barCount; i++) {
+        const val = data[i * 2] || 10;
+        const barH = Math.max(4, (val / 255) * (h - 10));
+        const x = i * gap + (gap - barWidth) / 2;
+        const y = (h - barH) / 2;
+        ctx.fillStyle = '#818cf8';
+        ctx.fillRect(x, y, barWidth, barH);
+      }
+
+      if (state.isRecording && !state.isPaused) {
+        state.animFrameId = requestAnimationFrame(() => drawWaveform(true));
+      }
+    }
+
+    async function startRecording() {
+      try {
+                const sourceMode = $('audioSourceSelect')?.value || 'mic';
+        let stream;
+        state.displayStream = null;
+        state.micStream = null;
+        state.mixCtx = null;
+
+        if (sourceMode === 'meeting_tab') {
+          if (!navigator.mediaDevices.getDisplayMedia) {
+            alert('Online Meeting / Webinar အသံဖမ်းခြင်းကို Desktop Chrome သို့မဟုတ် Edge မှာသာ သုံးနိုင်ပါသည်။');
+            return;
+          }
+          const displayStream = await navigator.mediaDevices.getDisplayMedia({
+            video: true,
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false
+            }
+          });
+          if (displayStream.getAudioTracks().length === 0) {
+            displayStream.getTracks().forEach((t) => t.stop());
+            alert('Audio မပါလာပါ — Share လုပ်တဲ့အခါ "Also share tab audio" (သို့မဟုတ် "Share audio") ကို အမှန်ခြစ်ပေးပါ။');
+            return;
+          }
+          state.displayStream = displayStream;
+
+          let micStream = null;
+          try {
+            micStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+                channelCount: 1
+              }
+            });
+            state.micStream = micStream;
+          } catch (_) {
+            micStream = null;
+          }
+
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const mixCtx = new AudioCtx();
+          const dest = mixCtx.createMediaStreamDestination();
+          mixCtx.createMediaStreamSource(displayStream).connect(dest);
+          if (micStream) {
+            mixCtx.createMediaStreamSource(micStream).connect(dest);
+          }
+          state.mixCtx = mixCtx;
+          stream = dest.stream;
+
+          displayStream.getVideoTracks().forEach((vt) => {
+            vt.onended = () => {
+              if (state.isRecording) stopRecording();
+            };
+          });
+        } else {
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              autoGainControl: true,
+              channelCount: 1
+            }
+          });
+        }
+        state.mediaStream = stream;
+        state.recordedChunks = [];
+        state.pendingStopPromises = [];
+        state.nextChunkNumber = 1;
+        state.uploadedFile = null;
+        state.elapsedSec = 0;
+        state.currentChunkSec = 0;
+        state.liveSpeechTranscript = [];
+        startLiveSpeechRecognition();
+        if (navigator.wakeLock && navigator.wakeLock.request) {
+          navigator.wakeLock.request('screen').then((wl) => { state.wakeLock = wl; }).catch(() => {});
+        }
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          state.audioContext = new AudioCtx();
+          const src = state.audioContext.createMediaStreamSource(stream);
+          state.analyser = state.audioContext.createAnalyser();
+          state.analyser.fftSize = 128;
+          src.connect(state.analyser);
+        }
+
+        startMediaRecorderChunk(stream);
+
+        state.isRecording = true;
+        state.isPaused = false;
+        updateRecorderUI();
+        drawWaveform(true);
+
+        clearInterval(state.timerInterval);
+        state.timerInterval = setInterval(() => {
+          if (!state.isRecording || state.isPaused) return;
+          state.elapsedSec += 1;
+          state.currentChunkSec += 1;
+          $('timerDisplay').textContent = formatTime(state.elapsedSec);
+
+          if (state.currentChunkSec >= state.chunkIntervalSec) {
+            rotateChunk();
+          }
+        }, 1000);
+
+        showToast('Recording started (Auto-chunking active)');
+      } catch (err) {
+        showToast('Microphone access unavailable. You can upload an audio file or test Demo.');
+      }
+    }
+
+    function startMediaRecorderChunk(stream) {
+      const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+      const mimeType = preferredTypes.find((t) => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t)) || '';
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64000 })
+        : new MediaRecorder(stream);
+      let localParts = [];
+      const chunkStartElapsed = state.elapsedSec;
+      const chunkIndex = state.nextChunkNumber || (state.recordedChunks.length + 1);
+      state.nextChunkNumber = chunkIndex + 1;
+
+      recorder.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) localParts.push(e.data);
+      };
+
+      const stopPromise = new Promise((resolve) => {
+        recorder.onstop = async () => {
+          if (localParts.length > 0) {
+            const actualMime = recorder.mimeType || mimeType || 'audio/webm';
+            const ext = actualMime.includes('mp4') ? '.m4a' : (actualMime.includes('ogg') ? '.ogg' : '.webm');
+            const blob = new Blob(localParts, { type: actualMime });
+            const dur = Math.max(1, state.elapsedSec - chunkStartElapsed);
+            const chunkObj = {
+              id: `rec-${Date.now()}-${chunkIndex}`,
+              index: chunkIndex,
+              filename: `live_chunk_${String(chunkIndex).padStart(3, '0')}${ext}`,
+              durationSec: dur,
+              sizeKB: Math.max(1, Math.round(blob.size / 1024)),
+              status: 'Buffered in IndexedDB',
+              blob,
+              blobUrl: URL.createObjectURL(blob)
+            };
+            state.recordedChunks.push(chunkObj);
+            state.recordedChunks.sort((a, b) => a.index - b.index);
+            await saveChunkToDB({ id: chunkObj.id, index: chunkIndex, sizeKB: chunkObj.sizeKB, createdAt: Date.now() });
+            $('chunkBadge').textContent = `Chunk #${state.recordedChunks.length}`;
+            $('processBtn').disabled = false;
+          }
+          localParts = [];
+          resolve();
+        };
+      });
+
+      if (!Array.isArray(state.pendingStopPromises)) state.pendingStopPromises = [];
+      state.pendingStopPromises.push(stopPromise);
+      state.recorderStopPromise = stopPromise;
+
+      recorder.start(1000);
+      state.mediaRecorder = recorder;
+    }
+
+    function rotateChunk() {
+      if (!state.mediaRecorder || !state.mediaStream) return;
+      const oldRecorder = state.mediaRecorder;
+      const savedIdx = state.nextChunkNumber - 1;
+      try { oldRecorder.requestData(); } catch (e) {}
+      oldRecorder.stop();
+      state.currentChunkSec = 0;
+      startMediaRecorderChunk(state.mediaStream);
+      showToast(`Saved Chunk #${savedIdx} safely`);
+    }
+
+    function togglePause() {
+      if (!state.isRecording || !state.mediaRecorder) return;
+      if (state.isPaused) {
+        state.mediaRecorder.resume();
+        state.isPaused = false;
+        drawWaveform(true);
+      } else {
+        state.mediaRecorder.pause();
+        state.isPaused = true;
+      }
+      updateRecorderUI();
+    }
+
+    async function stopRecording() {
+      if (!state.isRecording) return;
+      state.isRecording = false;
+      state.isPaused = false;
+      clearInterval(state.timerInterval);
+      cancelAnimationFrame(state.animFrameId);
+
+      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
+        try { state.mediaRecorder.requestData(); } catch (e) {}
+        state.mediaRecorder.stop();
+      }
+      if (Array.isArray(state.pendingStopPromises) && state.pendingStopPromises.length > 0) {
+        await Promise.all(state.pendingStopPromises);
+        state.pendingStopPromises = [];
+      } else if (state.recorderStopPromise) {
+        await state.recorderStopPromise;
+      }
+      state.recordedChunks.sort((a, b) => a.index - b.index);
+      if (state.mediaStream) {
+        state.mediaStream.getTracks().forEach((t) => t.stop());
+      }
+      if (state.audioContext) {
+        state.audioContext.close().catch(() => {});
+      }
+            if (state.displayStream) {
+        state.displayStream.getTracks().forEach((t) => t.stop());
+        state.displayStream = null;
+      }
+      if (state.micStream) {
+        state.micStream.getTracks().forEach((t) => t.stop());
+        state.micStream = null;
+      }
+      if (state.mixCtx) {
+        state.mixCtx.close().catch(() => {});
+        state.mixCtx = null;
+      }
+      stopLiveSpeechRecognition();
+      if (state.wakeLock) {
+        state.wakeLock.release().catch(() => {});
+        state.wakeLock = null;
+      }
+
+      updateRecorderUI();
+      drawWaveform(false);
+      $('processBtn').disabled = state.recordedChunks.length === 0;
+      showToast('Recording stopped. All audio chunks saved!');
+    }
+
+    function updateRecorderUI() {
+      const recBtn = $('recordBtn');
+      const pauseBtn = $('pauseBtn');
+      const stopBtn = $('stopBtn');
+      const dot = $('recDot');
+      const label = $('recStateLabel');
+
+      if (state.isRecording) {
+        recBtn.disabled = true;
+        recBtn.classList.add('opacity-50');
+        pauseBtn.disabled = false;
+        stopBtn.disabled = false;
+        pauseBtn.textContent = state.isPaused ? 'Resume' : 'Pause';
+        dot.className = state.isPaused ? 'w-2.5 h-2.5 rounded-full bg-amber-400' : 'w-2.5 h-2.5 rounded-full bg-rose-500 pulse-ring';
+        label.textContent = state.isPaused ? 'Paused' : 'Recording...';
+        label.className = state.isPaused
+          ? 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700'
+          : 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
+      } else {
+        recBtn.disabled = false;
+        recBtn.classList.remove('opacity-50');
+        pauseBtn.disabled = true;
+        stopBtn.disabled = true;
+        pauseBtn.textContent = 'Pause';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
+        label.textContent = 'Ready';
+        label.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
+      }
+    }
+
+    // =========================================================================
+    // 6. AI PROCESSING (GEMINI LIVE API + BROWSER SPEECH/LOCAL FALLBACK)
+    // =========================================================================
+    function startLiveSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        state.liveSpeechUnsupported = true;
+        return;
+      }
+      state.liveSpeechUnsupported = false;
+      state.pendingInterimText = '';
+      try {
+        const rec = new SpeechRec();
+        const langVal = $('langSelect').value;
+        rec.lang = langVal === 'en' ? 'en-US' : 'my-MM';
+        rec.continuous = true;
+        rec.interimResults = true;
+        rec.onresult = (event) => {
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const txt = event.results[i][0]?.transcript?.trim();
+            if (!txt) continue;
+            if (event.results[i].isFinal) {
+              state.liveSpeechTranscript.push({
+                time: formatTime(state.elapsedSec),
+                speaker: 'Speaker 1',
+                text: txt
+              });
+              state.pendingInterimText = '';
+            } else {
+              interim += (interim ? ' ' : '') + txt;
+            }
+          }
+          if (interim) state.pendingInterimText = interim;
+        };
+        rec.onerror = () => { state.liveSpeechUnsupported = true; };
+        rec.onend = () => {
+          if (state.isRecording && !state.isPaused && state.speechRecognition === rec) {
+            try { rec.start(); } catch (e) {}
+          }
+        };
+        rec.start();
+        state.speechRecognition = rec;
+      } catch (e) {
+        state.liveSpeechUnsupported = true;
+      }
+    }
+
+    function stopLiveSpeechRecognition() {
+      if (state.pendingInterimText) {
+        state.liveSpeechTranscript.push({
+          time: formatTime(state.elapsedSec),
+          speaker: 'Speaker 1',
+          text: state.pendingInterimText
+        });
+        state.pendingInterimText = '';
+      }
+      if (state.speechRecognition) {
+        const rec = state.speechRecognition;
+        state.speechRecognition = null;
+        try { rec.stop(); } catch (e) {}
+      }
+    }
+
+    function localSummarizeTranscript(transcript, mode) {
+      const texts = transcript.map((t) => t.text).filter(Boolean);
+      const summary = texts.slice(0, 3).join(' ') || 'Transcript မှ အကျဉ်းချုပ် ထုတ်ယူထားပါသည်။';
+      const discussions = texts.slice(0, 6);
+      const decisions = mode === 'meeting'
+        ? texts.filter((t) => /ဆုံးဖြတ်|အတည်ပြု|သဘောတူ|approve|decided|agree|confirm/i.test(t)).slice(0, 4)
+        : [];
+      const actionItems = mode === 'meeting'
+        ? texts.filter((t) => /လုပ်ရန်|အပြီး|deadline|next week|tomorrow|friday|monday|tuesday|wednesday|thursday|team|တာဝန်/i.test(t))
+            .slice(0, 5)
+            .map((t) => ({ owner: 'Assigned Team', task: t, deadline: 'TBD' }))
+        : [];
+      return {
+        summary,
+        discussions: discussions.length > 0 ? discussions : texts,
+        decisions,
+        actionItems
+      };
+    }
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function showErrorBanner(msg) {
+      $('errorBannerMsg').textContent = msg;
+      $('errorBanner').classList.remove('hidden');
+    }
+    function hideErrorBanner() {
+      $('errorBanner').classList.add('hidden');
+    }
+
+    function parseJsonSafe(rawText) {
+      const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          try {
+            return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+          } catch (e2) {}
+        }
+        // Salvage truncated segment objects if a long transcript hit token limits
+        const salvaged = [];
+        const segRegex = /\{\s*"time"\s*:\s*"([^"]*)"\s*,\s*"speaker"\s*:\s*"([^"]*)"\s*,\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/g;
+        let m;
+        while ((m = segRegex.exec(cleaned)) !== null) {
+          salvaged.push({
+            time: m[1],
+            speaker: m[2],
+            text: m[3].replace(/\\"/g, '"').replace(/\\n/g, ' ')
+          });
+        }
+        if (salvaged.length > 0) return { segments: salvaged };
+        // Final fallback: return raw text as a single segment so nothing is lost
+        if (cleaned.length > 0) {
+          return { segments: [{ time: '00:00:00', speaker: 'Transcript', text: cleaned }] };
+        }
+        throw e;
+      }
+    }
+
+    function parseTimestampToSec(ts) {
+      const parts = String(ts || '00:00:00').split(':').map((n) => parseInt(n, 10) || 0);
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      return parts[0] || 0;
+    }
+
+    async function discoverFlashModel(apiKey) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        const list = (data.models || []).filter((m) =>
+          (m.supportedGenerationMethods || []).includes('generateContent') &&
+          /flash/i.test(m.name || '')
+        );
+        if (list.length > 0) {
+          return list[list.length - 1].name.replace(/^models\//, '');
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function callGeminiRaw(parts, { temperature = 0.1, jsonMode = true, keyOverride = '' } = {}) {
+      const apiKey = keyOverride || state.apiKey;
+      const genConfig = {
+        temperature,
+        maxOutputTokens: 65536
+      };
+      if (jsonMode) {
+        genConfig.responseMimeType = 'application/json';
+      }
+      const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+      const discovered = await discoverFlashModel(apiKey).catch(() => null);
+      if (discovered && !models.includes(discovered)) models.unshift(discovered);
+      let lastErr = null;
+      for (const model of models) {
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts }],
+              generationConfig: genConfig
+            })
+          });
+          if (!resp.ok) {
+            let errDetail = `API Error ${resp.status}`;
+            try {
+              const errJson = await resp.json();
+              if (errJson?.error?.message) errDetail = `${resp.status}: ${errJson.error.message}`;
+            } catch (e) {}
+            if (resp.status === 429 || resp.status === 503) {
+              await new Promise((r) => setTimeout(r, 2000));
+              const retryResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ contents: [{ parts }], generationConfig: genConfig })
+              });
+              if (retryResp.ok) {
+                const rJson = await retryResp.json();
+                const rParts = rJson?.candidates?.[0]?.content?.parts || [];
+                const rText = rParts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('').trim();
+                if (rText) return rText;
+              }
+            }
+            if ((resp.status === 404 || resp.status === 400) && model !== models[models.length - 1]) {
+              lastErr = new Error(errDetail);
+              continue;
+            }
+            throw new Error(errDetail);
+          }
+          const json = await resp.json();
+          const candidateParts = json?.candidates?.[0]?.content?.parts || [];
+          const rawText = candidateParts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('').trim();
+          if (!rawText) {
+            const blockReason = json?.candidates?.[0]?.finishReason || json?.promptFeedback?.blockReason;
+            throw new Error(blockReason ? `Empty AI response (${blockReason})` : 'Empty AI response');
+          }
+          return rawText;
+        } catch (err) {
+          lastErr = err;
+          if (model === models[models.length - 1]) throw err;
+        }
+      }
+      throw lastErr || new Error('Gemini request failed');
+    }
+
+    async function callGemini(parts, temperature = 0.1) {
+      const rawText = await callGeminiRaw(parts, { temperature, jsonMode: true });
+      return parseJsonSafe(rawText);
+    }
+
+    function parseTranscriptLines(rawText, offsetSec = 0) {
+      const lines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const result = [];
+      const withSpeakerRegex = /^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*([^:\[\]]{1,40}):\s*(.+)$/;
+      const timeOnlyRegex = /^\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*(.+)$/;
+      const recentTexts = new Set();
+
+      for (const line of lines) {
+        if (line.startsWith('```')) continue;
+        let timeStr = formatTime(offsetSec);
+        let speaker = 'Speaker';
+        let text = line;
+
+        const m1 = line.match(withSpeakerRegex);
+        const m2 = !m1 ? line.match(timeOnlyRegex) : null;
+        if (m1) {
+          timeStr = formatTime(offsetSec + parseTimestampToSec(m1[1]));
+          speaker = m1[2].trim();
+          text = m1[3].trim();
+        } else if (m2) {
+          timeStr = formatTime(offsetSec + parseTimestampToSec(m2[1]));
+          text = m2[2].trim();
+        }
+
+        // Guard against autoregressive repetition loops
+        if (text.length > 15 && recentTexts.has(text)) continue;
+        recentTexts.add(text);
+        if (recentTexts.size > 40) {
+          const first = recentTexts.values().next().value;
+          recentTexts.delete(first);
+        }
+        result.push({ time: timeStr, speaker, text });
+      }
+      return result;
+    }
+
+    function switchTab(target) {
+      state.activeTab = target;
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const active = b.dataset.tab === target;
+        b.className = active
+          ? 'tab-btn py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap'
+          : 'tab-btn py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap';
+      });
+      document.querySelectorAll('.tab-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.id !== `tab-${target}`);
+      });
+    }
+
+    function resolveAudioMime(blob, filename = '') {
+      const ext = (filename.split('.').pop() || '').toLowerCase();
+      const extMap = {
+        mp3: 'audio/mpeg',
+        mpeg: 'audio/mpeg',
+        wav: 'audio/wav',
+        m4a: 'audio/mp4',
+        mp4: 'audio/mp4',
+        aac: 'audio/aac',
+        ogg: 'audio/ogg',
+        oga: 'audio/ogg',
+        opus: 'audio/ogg',
+        flac: 'audio/flac',
+        webm: 'audio/webm'
+      };
+      if (ext && extMap[ext]) return extMap[ext];
+      const raw = (blob?.type || '').split(';')[0].trim().toLowerCase();
+      if (raw === 'audio/x-m4a' || raw === 'video/mp4') return 'audio/mp4';
+      if (raw === 'audio/x-wav') return 'audio/wav';
+      if (raw === 'audio/mpeg') return 'audio/mp3';
+      if (raw && raw.startsWith('audio/')) return raw;
+      return 'audio/webm';
+    }
+
+    async function uploadToGeminiFiles(blob, mime, displayName) {
+      const boundary = '-------ScribeMMBoundary' + Date.now();
+      const metadata = JSON.stringify({ file: { display_name: displayName || 'audio-upload' } });
+      const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`;
+      const tail = `\r\n--${boundary}--`;
+      const multipartBody = new Blob([head, blob, tail], { type: `multipart/related; boundary=${boundary}` });
+
+      const uploadResp = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?uploadType=multipart&key=${encodeURIComponent(state.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+        body: multipartBody
+      });
+      if (!uploadResp.ok) {
+        let msg = `File upload failed (${uploadResp.status})`;
+        try {
+          const ej = await uploadResp.json();
+          if (ej?.error?.message) msg = `${uploadResp.status}: ${ej.error.message}`;
+        } catch (e) {}
+        throw new Error(msg);
+      }
+      const fileJson = await uploadResp.json();
+      const fileObj = fileJson.file || fileJson;
+      if (!fileObj?.uri) throw new Error('Missing uploaded file URI');
+
+      let current = fileObj;
+      for (let tries = 0; tries < 20 && current.state === 'PROCESSING'; tries++) {
+        await new Promise((r) => setTimeout(r, 1500));
+        const checkResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${current.name}?key=${encodeURIComponent(state.apiKey)}`);
+        if (checkResp.ok) current = await checkResp.json();
+      }
+      if (current.state === 'FAILED') throw new Error('Gemini failed to process audio file');
+      return current.uri;
+    }
+
+    function encodeWav16kMono(float32Samples, sampleRate = 16000) {
+      const len = float32Samples.length;
+      const buffer = new ArrayBuffer(44 + len * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + len * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, len * 2, true);
+      let offset = 44;
+      for (let i = 0; i < len; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, float32Samples[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function splitUploadedFileToChunks(file, chunkSec = 600) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!AudioCtx || !OfflineCtx) return null;
+      try {
+        const arrayBuf = await file.arrayBuffer();
+        const tmpCtx = new AudioCtx();
+        const decoded = await tmpCtx.decodeAudioData(arrayBuf);
+        await tmpCtx.close().catch(() => {});
+
+        const targetRate = 16000;
+        const totalSamples = Math.ceil(decoded.duration * targetRate);
+        const offline = new OfflineCtx(1, totalSamples, targetRate);
+        const srcNode = offline.createBufferSource();
+        srcNode.buffer = decoded;
+        srcNode.connect(offline.destination);
+        srcNode.start(0);
+        const rendered = await offline.startRendering();
+        const mono = rendered.getChannelData(0);
+
+        const samplesPerChunk = chunkSec * targetRate;
+        const chunks = [];
+        for (let start = 0, idx = 1; start < mono.length; start += samplesPerChunk, idx++) {
+          const slice = mono.subarray(start, Math.min(start + samplesPerChunk, mono.length));
+          const wavBlob = encodeWav16kMono(slice, targetRate);
+          const dur = Math.max(1, Math.round(slice.length / targetRate));
+          chunks.push({
+            id: `up-chunk-${idx}`,
+            index: idx,
+            durationSec: dur,
+            sizeKB: Math.max(1, Math.round(wavBlob.size / 1024)),
+            status: 'Split (10m WAV)',
+            blob: wavBlob,
+            blobUrl: URL.createObjectURL(wavBlob),
+            filename: `${file.name}_part${idx}.wav`
+          });
+        }
+        return chunks;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // STEP 1: Transcribe full verbatim text first and display in Transcript tab
+    async function transcribeAudioOnly() {
+      const mode = $('modeSelect').value;
+      const language = $('langSelect').value;
+      let chunksToProcess = state.uploadedFile
+        ? [{
+            id: 'up-1',
+            index: 1,
+            durationSec: state.uploadedDurationSec || 120,
+            sizeKB: Math.max(1, Math.round(state.uploadedFile.size / 1024)),
+            status: 'Imported File',
+            blob: state.uploadedFile,
+            blobUrl: state.uploadedBlobUrl || URL.createObjectURL(state.uploadedFile),
+            filename: state.uploadedFile.name
+          }]
+        : state.recordedChunks;
+
+      if (chunksToProcess.length === 0) {
+        showToast('Please record or import an audio file first.');
+        return;
+      }
+
+      hideErrorBanner();
+      const banner = $('processingBanner');
+      banner.classList.remove('hidden');
+      $('processingTitle').textContent = 'Preparing audio upload...';
+      $('processingDetail').textContent = 'Please keep this tab open while uploading';
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      await new Promise((r) => requestAnimationFrame(r));
+      $('processBtn').disabled = true;
+      $('summarizeBtn').disabled = true;
+
+      try {
+        let allTranscript = [];
+        const fileName = state.uploadedFile ? state.uploadedFile.name : 'New Voice Recording';
+
+        if (!state.backendUrl && state.apiKey && state.uploadedFile && (state.uploadedDurationSec > 720 || state.uploadedFile.size > 12 * 1024 * 1024)) {
+          $('processingTitle').textContent = 'Audio ဖိုင်ရှည်ကို ၁၀ မိနစ်စီ အပိုင်းခွဲနေပါသည်...';
+          $('processingDetail').textContent = 'စကားလုံးများ ထပ်မံကျန်/ထပ်ခြင်း မရှိစေရန် 10-min chunks ခွဲနေပါသည်';
+          const splitChunks = await splitUploadedFileToChunks(state.uploadedFile, 600);
+          if (splitChunks && splitChunks.length > 1) {
+            chunksToProcess = splitChunks;
+          }
+        }
+
+        if (state.backendUrl) {
+          const base = state.backendUrl.replace(/\/+$/, '');
+          const form = new FormData();
+          let totalBytes = 0;
+          if (state.uploadedFile) {
+            totalBytes = state.uploadedFile.size;
+            form.append('file', state.uploadedFile, state.uploadedFile.name);
+          } else {
+            const ordered = [...chunksToProcess].sort((a, b) => (a.index || 0) - (b.index || 0));
+            for (let ci = 0; ci < ordered.length; ci++) {
+              const c = ordered[ci];
+              totalBytes += c.blob.size;
+              const cname = c.filename || `live_chunk_${String(ci + 1).padStart(3, '0')}.webm`;
+              form.append('files', c.blob, cname);
+            }
+          }
+          form.append('mode', mode);
+          form.append('language', language);
+
+          $('processingTitle').textContent = 'FastAPI Server သို့ Audio ပို့နေပါသည်...';
+          $('processingDetail').textContent = `Uploading ${(totalBytes / (1024 * 1024)).toFixed(2)} MB (${state.uploadedFile ? '1 file' : chunksToProcess.length + ' chunks'}) to ${base}`;
+
+          const postResp = await fetch(`${base}/api/jobs`, {
+            method: 'POST',
+            headers: getBackendHeaders(),
+            body: form
+          });
+          if (postResp.status === 401) throw new Error('Backend Passcode မှားနေပါသည် (သို့) API & Settings တွင် Passcode ထည့်သွင်းပါ။');
+          if (!postResp.ok) {
+            const errJson = await postResp.json().catch(() => ({}));
+            throw new Error(errJson.detail || `Backend upload failed (${postResp.status})`);
+          }
+          const { job_id } = await postResp.json();
+
+          let jobData = null;
+          let consecutivePollErrors = 0;
+          const MAX_POLL_RETRIES = 6;
+          while (true) {
+            await new Promise((r) => setTimeout(r, 2500));
+            let pollResp;
+            try {
+              pollResp = await fetch(`${base}/api/jobs/${encodeURIComponent(job_id)}`, {
+                headers: getBackendHeaders()
+              });
+            } catch (netErr) {
+              consecutivePollErrors++;
+              if (consecutivePollErrors > MAX_POLL_RETRIES) {
+                throw new Error('အင်တာနက်လိုင်း ပြတ်တောက်နေပါသည်။ လိုင်းပြန်ကောင်းလျှင် ထပ်စမ်းပါ။');
+              }
+              $('processingDetail').textContent = `အင်တာနက်လိုင်း ပြန်ချိတ်နေပါသည် (${consecutivePollErrors}/${MAX_POLL_RETRIES})...`;
+              await new Promise((r) => setTimeout(r, 1500 * consecutivePollErrors));
+              continue;
+            }
+            if (pollResp.status === 401) throw new Error('Backend Passcode မှားနေပါသည်။');
+            if (pollResp.status >= 500 || pollResp.status === 429) {
+              consecutivePollErrors++;
+              if (consecutivePollErrors > MAX_POLL_RETRIES) {
+                throw new Error(`Server ယာယီအလုပ်ရှုပ်နေပါသည် (${pollResp.status})။ ခဏနေမှ ထပ်စမ်းပါ။`);
+              }
+              $('processingDetail').textContent = `Server ပြန်ချိတ်နေပါသည် (${consecutivePollErrors}/${MAX_POLL_RETRIES})...`;
+              await new Promise((r) => setTimeout(r, 1500 * consecutivePollErrors));
+              continue;
+            }
+            if (!pollResp.ok) throw new Error(`Job poll failed (${pollResp.status})`);
+            consecutivePollErrors = 0;
+            jobData = await pollResp.json();
+
+            if (jobData.stage === 'failed') {
+              throw new Error(jobData.error || 'Backend job failed');
+            }
+            if (jobData.stage === 'splitting') {
+              $('processingTitle').textContent = 'FFmpeg ဖြင့် Audio ကို ၁၀ မိနစ်စီ ခွဲနေပါသည်...';
+              $('processingDetail').textContent = `Duration: ${formatTime(jobData.duration_sec || 0)}`;
+            } else if (jobData.stage === 'transcribing') {
+              $('processingTitle').textContent = `Server Transcribing (${jobData.completed_chunks}/${jobData.total_chunks || '?'})...`;
+              $('processingDetail').textContent = 'မြန်မာ-အင်္ဂလိပ် စာသားအပြည့်အစုံ ထုတ်ယူနေပါသည်';
+            } else if (jobData.stage === 'summarizing') {
+              $('processingTitle').textContent = 'Transcript ပြီးပါပြီ — Summary & Meeting Note ထုတ်နေပါသည်...';
+              $('processingDetail').textContent = `${(jobData.transcript || []).length} segments processed`;
+            } else if (jobData.stage === 'completed') {
+              break;
+            }
+          }
+
+          allTranscript = jobData.transcript || [];
+          const doneSession = {
+            id: `session-${Date.now()}`,
+            title: jobData.title || fileName,
+            mode,
+            language,
+            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            durationSec: jobData.duration_sec || chunksToProcess.reduce((acc, c) => acc + c.durationSec, 0),
+            chunks: chunksToProcess.map((c) => ({ ...c, status: 'Server Processed' })),
+            transcript: allTranscript,
+            output: jobData.output || { summary: '', discussions: [], decisions: [], actionItems: [] }
+          };
+          $('transcriptSearchInput').value = '';
+          state.sessions.unshift(doneSession);
+          state.activeSessionId = doneSession.id;
+          saveSessionsToHistory();
+          renderSessionsList();
+          renderActiveSession();
+          switchTab('output');
+          showToast('Server မှ Full Transcript နှင့် Summary ထုတ်ပြီးပါပြီ');
+          return;
+        } else if (state.apiKey) {
+          let cumulativeOffsetSec = 0;
+
+          for (let i = 0; i < chunksToProcess.length; i++) {
+            const chunk = chunksToProcess[i];
+            const mime = resolveAudioMime(chunk.blob, chunk.filename || '');
+            $('processingTitle').textContent = `Step 1: Audio (${i + 1}/${chunksToProcess.length}) ကို စာသားအပြည့်အစုံ Transcribe လုပ်နေပါသည်...`;
+            $('processingDetail').textContent = `Format: ${mime} • Size: ${chunk.sizeKB} KB`;
+
+            let audioPart;
+            if (chunk.blob.size > 15 * 1024 * 1024) {
+              $('processingDetail').textContent = `Large file (${(chunk.blob.size / (1024 * 1024)).toFixed(1)} MB) uploading to Gemini Files API...`;
+              const fileUri = await uploadToGeminiFiles(chunk.blob, mime, chunk.filename || `chunk-${i + 1}`);
+              audioPart = { fileData: { mimeType: mime, fileUri } };
+            } else {
+              const b64 = await blobToBase64(chunk.blob);
+              audioPart = { inlineData: { mimeType: mime, data: b64 } };
+            }
+
+            const prevContext = allTranscript.slice(-4).map((t) => `${t.speaker}: ${t.text}`).join('\n');
+            const transcribePrompt = `You are an elite Myanmar and English corporate speech-to-text transcriber.
+Listen carefully to this audio segment (duration ~${formatTime(chunk.durationSec || 600)}) and transcribe EVERY spoken utterance verbatim from the very first second to the very last second.
+CRITICAL QUALITY RULES:
+1. COMPLETENESS: Do NOT summarize, skip quiet remarks, omit transitions, or stop early.
+2. CONTEXTUAL ACCURACY (${language}): Myanmar + English code-switching is common. Use surrounding context to resolve soft/fast speech and Myanmar-accented English correctly (never output phonetic nonsense). Preserve corporate, finance, audit, accounting, and business English terms, acronyms, numbers, amounts, percentages, and dates accurately in English (e.g., CFO, Audit, Internal Control, Risk Management, Suspense Account, Key Control, Fixed Asset, SOP, Inventory Variance, Transfer Form, Cash Back, Performance Management, Workshop, Budget, Forecast, Cash Flow, Reconciliation, KPI, Deadline).
+3. CLEAN BURMESE SCRIPT: Write natural, properly joined Myanmar words without artificial spaces between every syllable.
+4. SPEAKERS & TIMESTAMPS: Distinguish speakers consistently (Speaker 1, Speaker 2, etc.), never repeat or loop earlier lines, and do NOT invent timestamps beyond the duration of this segment.
+5. Format each utterance on its own line as:
+[00:00:05] Speaker 1: Exact verbatim spoken words
+${prevContext ? `Previous segment ended with:\n${prevContext}` : ''}`;
+
+            const rawTranscriptText = await callGeminiRaw([{ text: transcribePrompt }, audioPart], { temperature: 0.1, jsonMode: false });
+            const parsedLines = parseTranscriptLines(rawTranscriptText, cumulativeOffsetSec);
+            if (parsedLines.length === 0) {
+              throw new Error('AI could not detect speech in this audio file.');
+            }
+            allTranscript.push(...parsedLines);
+            cumulativeOffsetSec += chunk.durationSec || 0;
+          }
+        } else if (state.liveSpeechTranscript.length > 0) {
+          $('processingTitle').textContent = 'Step 1 (Browser Speech): Live Recording Transcript စုစည်းနေပါသည်...';
+          $('processingDetail').textContent = 'Web Speech API မှ ဖမ်းယူထားသော စာသားများကို ထုတ်ပေးနေပါသည်';
+          allTranscript = [...state.liveSpeechTranscript];
+        } else if (!state.uploadedFile) {
+          throw new Error('အသံဖိုင် (Audio) ကို ဖမ်းယူပြီးပါပြီ။ သို့သော် လက်ရှိ Browser တွင် Offline Speech-to-Text မရရှိသဖြင့် ဖမ်းထားသော အသံဖိုင်ကို မြန်မာ-အင်္ဂလိပ် စာသားပြောင်းရန် API & Settings တွင် Gemini API Key (သို့) Online ထည့်သွင်းရန် လိုအပ်ပါသည်။');
+        } else {
+          throw new Error('Import လုပ်ထားသော Audio ဖိုင်ကို Transcribe လုပ်ရန် API & Settings တွင် Gemini API Key (သို့) Online ထည့်သွင်းပေးရန် လိုအပ်ပါသည်။');
+        }
+
+        const newSession = {
+          id: `session-${Date.now()}`,
+          title: fileName,
+          mode,
+          language,
+          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          durationSec: chunksToProcess.reduce((acc, c) => acc + c.durationSec, 0),
+          chunks: chunksToProcess.map((c) => ({ ...c, status: 'Transcribed' })),
+          transcript: allTranscript,
+          output: {
+            summary: 'Transcript အပြည့်အစုံ ထုတ်ပြီးပါပြီ။ "2. Generate Summary & Note" ခလုတ်ကို နှိပ်၍ မြန်မာအနှစ်ချုပ်နှင့် Meeting Note ထုတ်ယူပါ။',
+            discussions: [],
+            decisions: [],
+            actionItems: []
+          }
+        };
+
+        $('transcriptSearchInput').value = '';
+        state.sessions.unshift(newSession);
+        state.activeSessionId = newSession.id;
+        saveSessionsToHistory();
+        renderSessionsList();
+        renderActiveSession();
+        switchTab('transcript');
+        showToast('Step 1 ပြီးပါပြီ — Transcript အပြည့်အစုံကို စစ်ဆေးနိုင်ပါပြီ');
+      } catch (err) {
+        showErrorBanner(err.message); showToast(`Transcribe Error: ${err.message}`);
+      } finally {
+        banner.classList.add('hidden');
+        $('processBtn').disabled = false;
+        $('summarizeBtn').disabled = false;
+      }
+    }
+
+    // STEP 2: Generate Summary & Meeting Note from the active session's full transcript
+    async function generateSummaryFromTranscript() {
+      const session = state.sessions.find((s) => s.id === state.activeSessionId);
+      if (!session || !session.transcript || session.transcript.length === 0) {
+        showToast('Transcript မရှိသေးပါ။ Step 1: Transcribe Audio First ကို အရင်လုပ်ပါ။');
+        return;
+      }
+
+      const mode = $('modeSelect').value;
+      session.mode = mode;
+
+      const banner = $('processingBanner');
+      banner.classList.remove('hidden');
+      $('summarizeBtn').disabled = true;
+
+      try {
+        if (state.backendUrl) {
+          const base = state.backendUrl.replace(/\/+$/, '');
+          $('processingTitle').textContent = 'FastAPI Server ဖြင့် Summary & Note ထုတ်နေပါသည်...';
+          $('processingDetail').textContent = `Re-summarizing ${session.transcript.length} segments in ${mode} mode`;
+          const resp = await fetch(`${base}/api/summarize`, {
+            method: 'POST',
+            headers: getBackendHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({ transcript: session.transcript, mode, title: session.title })
+          });
+          if (resp.status === 401) throw new Error('Backend Passcode မှားနေပါသည် (သို့) API & Settings တွင် Passcode ထည့်သွင်းပါ။');
+          if (!resp.ok) {
+            const errJson = await resp.json().catch(() => ({}));
+            throw new Error(errJson.detail || `Backend summarize failed (${resp.status})`);
+          }
+          const sumRes = await resp.json();
+          if (sumRes?.title) session.title = sumRes.title;
+          session.output = sumRes?.output || session.output;
+        } else if (state.apiKey) {
+          $('processingTitle').textContent = 'Step 2: Full Transcript မှ Key Points နှင့် မြန်မာမှတ်တမ်း ထုတ်နေပါသည်...';
+          $('processingDetail').textContent = `စုစုပေါင်း စာပိုဒ် ${session.transcript.length} ခုကို ခွဲခြမ်းစိတ်ဖြာနေပါသည်`;
+
+          const fullTranscriptText = session.transcript.map((t) => `[${t.time}] ${t.speaker}: ${t.text}`).join('\n');
+          const segCount = session.transcript.length;
+          const lastTime = session.transcript[segCount - 1]?.time || '00:00:00';
+          const depthGuide = segCount >= 120
+            ? 'This is a LONG, detailed meeting. Write a rich, comprehensive 3–4 paragraph Executive Summary covering context/purpose, all major themes, critical numbers/risks/issues, key agreements, and immediate priorities. Extract 12–25+ highly specific discussion bullets.'
+            : (segCount >= 40
+              ? 'This is a MEDIUM-length meeting. Write a thorough 2–3 paragraph Executive Summary covering purpose, main findings/themes, figures, and outcomes. Extract 8–15 specific discussion bullets.'
+              : 'This is a SHORT meeting. Write a thorough 1–2 paragraph Executive Summary capturing every key point without losing detail. Extract every concrete point discussed.');
+          const summarizePrompt = `You are a Chief-of-Staff level Myanmar executive advisor. Analyze the ENTIRE bilingual transcript below (approx. duration ${lastTime}, ${segCount} utterances) and produce an executive-grade, comprehensive, hyper-specific Myanmar ${mode === 'meeting' ? 'Meeting Note' : 'Summary'}.
+
+LENGTH & COVERAGE TARGET:
+${depthGuide}
+
+STRICT QUALITY RULES:
+1. NATURAL MYANMAR + PRECISE ENGLISH TERMS: Write smooth, grammatical, executive Myanmar prose with properly joined Burmese words (no syllable-by-syllable spaces). Keep standard English corporate/finance/audit terms intact (e.g., CFO, Audit, Internal Control, Risk Management, Performance Management = လုပ်ငန်းစွမ်းဆောင်ရည် စီမံခန့်ခွဲမှု, NOT ဖျော်ဖြေမှု).
+2. NO GENERIC SUMMARY: Do NOT write vague 2-sentence summaries. Synthesize the entire arc of the meeting from start to finish—why it happened, every major topic debated, exact figures/amounts/percentages/dates, root causes/blockers, major conclusions, and immediate next steps.
+3. HYPER-SPECIFIC "discussions": FORBIDDEN to write generic bullets like "ဘတ်ဂျက်ကိစ္စ ဆွေးနွေးခဲ့သည်" or "လုပ်ငန်းစဉ်များ သုံးသပ်ခဲ့သည်". Every bullet MUST start with "[Topic Name] ..." and include WHO raised/argued what, EXACT figures/names/systems/documents/timelines, root cause/risk, and conclusion/open question—covering beginning, middle, and end of the transcript.
+4. ${mode === 'meeting' ? 'SPECIFIC "decisions" & "actionItems":\n   - "decisions": Clear approvals, rejections, policy/rule changes, and agreements with exact scope/numbers/conditions.\n   - "actionItems": Every actionable next step. "owner" = exact person/team/role named (or "To Confirm"). "task" = concrete, executable deliverable/check/report (NEVER generic phrases like "ဆက်လက်ဆောင်ရွက်ရန်"). "deadline" = exact date/day/timeframe mentioned (or "TBD").' : 'Set "decisions" and "actionItems" to empty arrays [].'}
+5. FACTUAL DISCIPLINE: Never invent names, numbers, or deadlines not grounded in the transcript.
+
+Full Transcript:
+${fullTranscriptText}
+
+Return valid JSON ONLY:
+{
+  "title": "Specific descriptive meeting title",
+  "output": {
+    "summary": "Comprehensive multi-paragraph Myanmar executive summary covering the whole meeting",
+    "discussions": ["[Topic 1] Detailed specific point with facts, numbers, context, and outcome", "[Topic 2] ..."],
+    "decisions": ${mode === 'meeting' ? '["Specific decision 1 with scope/details"]' : '[]'},
+    "actionItems": ${mode === 'meeting' ? '[{"owner": "Exact Owner/Team", "task": "Concrete specific deliverable/action in smooth Myanmar", "deadline": "Exact date/timeframe or TBD"}]' : '[]'}
+  }
+}`;
+
+          const sumRes = await callGemini([{ text: summarizePrompt }], 0.2);
+          const outObj = sumRes?.output || sumRes || {};
+          if (sumRes?.title) session.title = sumRes.title;
+          session.output = {
+            summary: outObj.summary || '',
+            discussions: outObj.discussions || outObj.keyPoints || outObj.key_points || [],
+            decisions: outObj.decisions || [],
+            actionItems: outObj.actionItems || outObj.action_items || []
+          };
+        } else {
+          $('processingTitle').textContent = 'Step 2 (Local Mode): Transcript မှ Summary & Note ထုတ်ပေးနေပါသည်...';
+          $('processingDetail').textContent = 'Transcript စာသားများမှ Key Points နှင့် Action Items များ ခွဲထုတ်နေပါသည်';
+          await new Promise((r) => setTimeout(r, 400));
+          session.output = localSummarizeTranscript(session.transcript, mode);
+        }
+
+        saveSessionsToHistory();
+        renderSessionsList();
+        renderActiveSession();
+        switchTab('output');
+        showToast('Step 2 ပြီးပါပြီ — Summary နှင့် Meeting Note ထုတ်ပြီးပါပြီ');
+      } catch (err) {
+        showErrorBanner(err.message); showToast(`Summary Error: ${err.message}`);
+      } finally {
+        banner.classList.add('hidden');
+        $('summarizeBtn').disabled = false;
+      }
+    }
+
+    // =========================================================================
+    // 7. EXPORT & CLIPBOARD
+    // =========================================================================
+    function buildMarkdown(session, { includeTranscript = false } = {}) {
+      const o = session.output;
+      let md = `# ${session.title}\n`;
+      md += `- **Mode:** ${session.mode === 'meeting' ? 'Meeting Note' : 'General Summary'}\n`;
+      md += `- **Duration:** ${formatTime(session.durationSec)}\n\n`;
+      md += `## အနှစ်ချုပ် (Executive Summary)\n${o.summary}\n\n`;
+      if (o.discussions?.length) {
+                md += `## ${session.mode === 'summary' ? 'အဓိက အချက်များ (Key Takeaways)' : 'Key Points'}\n` + o.discussions.map((d) => `- ${d}`).join('\n') + '\n\n';
+      }
+      if (o.decisions?.length) {
+        md += `## ဆုံးဖြတ်ချက်များ\n` + o.decisions.map((d) => `- ${d}`).join('\n') + '\n\n';
+      }
+      if (o.actionItems?.length) {
+        md += `## Action Items\n| Owner | Task | Deadline |\n|---|---|---|\n`;
+        md += o.actionItems.map((i) => `| ${i.owner} | ${i.task} | ${i.deadline} |`).join('\n') + '\n\n';
+      }
+      if (includeTranscript && session.transcript?.length) {
+        md += `## Bilingual Transcript\n` + session.transcript.map((t) => `- **[${t.time}] ${t.speaker}:** ${t.text}`).join('\n');
+      }
+      return md;
+    }
+
+    function copyActiveOutput() {
+      const session = state.sessions.find((s) => s.id === state.activeSessionId);
+      if (!session) return;
+      const text = buildMarkdown(session);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard!');
+      } catch (e) {
+        showToast('Copy failed');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function exportMarkdown() {
+      const session = state.sessions.find((s) => s.id === state.activeSessionId);
+      if (!session) return;
+      const blob = new Blob([buildMarkdown(session)], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${session.title.replace(/[^a-z0-9\u1000-\u109F]+/gi, '_')}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported Markdown file');
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & INIT
+    // =========================================================================
+    $('recordBtn').addEventListener('click', startRecording);
+    $('pauseBtn').addEventListener('click', togglePause);
+    $('stopBtn').addEventListener('click', stopRecording);
+        function getActiveSessionSafe() {
+      return state.sessions.find((s) => s.id === state.activeSessionId) || null;
+    }
+
+    function buildExportHtml(session, { includeTranscript = false, transcriptOnly = false } = {}) {
+      const o = session.output || {};
+      const isSummary = session.mode === 'summary';
+      const discTitle = isSummary ? 'Key Takeaways' : 'Key Points';
+      const modeLabel = transcriptOnly ? 'Full Transcript' : (isSummary ? 'General Summary' : 'Meeting Note');
+      const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      let body = `<div class="doc-header">`;
+      body += `<div class="brand">MINUTA &middot; ${modeLabel.toUpperCase()}</div>`;
+      body += `<h1>${escapeHtml(session.title || 'Minuta Note')}</h1>`;
+      body += `<p class="meta"><strong>Duration:</strong> ${formatTime(session.durationSec || 0)} &nbsp;&bull;&nbsp; <strong>Exported:</strong> ${dateStr}</p>`;
+      body += `</div>`;
+      if (!transcriptOnly) {
+        if (o.summary) {
+          body += `<div class="summary-box"><h2>Executive Summary</h2><p>${escapeHtml(o.summary)}</p></div>`;
+        }
+        if (o.discussions?.length) {
+          body += `<h2>${discTitle}</h2><ul>` + o.discussions.map((d) => {
+            const clean = escapeHtml(d).replace(/^\[([^\]]+)\]\s*/, '<strong>$1:</strong> ');
+            return `<li>${clean}</li>`;
+          }).join('') + `</ul>`;
+        }
+        if (!isSummary && o.decisions?.length) {
+          body += `<h2>Key Decisions</h2><ul class="decisions">` + o.decisions.map((d) => `<li>${escapeHtml(d)}</li>`).join('') + `</ul>`;
+        }
+        if (!isSummary && o.actionItems?.length) {
+          body += `<h2>Action Items</h2><table><thead><tr><th style="width:22%;">Owner</th><th>Task</th><th style="width:18%;">Deadline</th></tr></thead><tbody>` +
+            o.actionItems.map((a) => `<tr><td><strong>${escapeHtml(a.owner || '-')}</strong></td><td>${escapeHtml(a.task || a.item || '-')}</td><td>${escapeHtml(a.deadline || a.due || 'TBD')}</td></tr>`).join('') +
+            `</tbody></table>`;
+        }
+      }
+      if ((transcriptOnly || includeTranscript) && session.transcript?.length) {
+        const txClass = transcriptOnly ? 'transcript-only' : 'transcript-section';
+        body += `<div class="${txClass}">` + (transcriptOnly ? '' : '<h2>Full Transcript</h2>') +
+          session.transcript.map((t) => `<p class="tx-line"><span class="tx-meta">[${escapeHtml(t.time || '')}] ${escapeHtml(t.speaker || '')}:</span> ${escapeHtml(t.text || '')}</p>`).join('') + `</div>`;
+      }
+      const css = `
+        @page { size: A4; margin: 15mm 14mm; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', sans-serif; font-size: 10.5pt; line-height: 1.7; color: #0f172a; margin: 0 auto; padding: 20px; max-width: 780px; }
+        .doc-header { border-bottom: 2px solid #4f46e5; padding-bottom: 10px; margin-bottom: 16px; }
+        .brand { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.08em; color: #4f46e5; margin-bottom: 4px; }
+        h1 { font-size: 17pt; line-height: 1.35; margin: 0 0 6px; color: #0f172a; }
+        .meta { color: #475569; font-size: 9pt; margin: 0; }
+        h2 { font-size: 11.5pt; margin: 18px 0 8px; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; color: #1e293b; page-break-after: avoid; break-after: avoid; }
+        .summary-box { background: #f8fafc; border-left: 4px solid #4f46e5; padding: 12px 14px; border-radius: 4px; margin-bottom: 14px; break-inside: avoid; page-break-inside: avoid; }
+        .summary-box h2 { margin-top: 0; border: none; padding: 0; color: #4f46e5; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.05em; }
+        .summary-box p { margin: 4px 0 0; }
+        ul { margin: 6px 0 12px; padding-left: 20px; }
+        li { margin-bottom: 5px; break-inside: avoid; page-break-inside: avoid; }
+        ul.decisions li { background: #ecfdf5; border-left: 3px solid #059669; list-style: none; margin-left: -20px; padding: 6px 10px; border-radius: 3px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 9.5pt; }
+        thead { display: table-header-group; }
+        tr { break-inside: avoid; page-break-inside: avoid; }
+        th { background: #f1f5f9; font-weight: 700; color: #334155; }
+        th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
+        .transcript-section { page-break-before: always; break-before: page; }
+        .transcript-only { margin-top: 4px; }
+        .tx-line { margin: 2px 0; font-size: 9pt; line-height: 1.5; break-inside: avoid; page-break-inside: avoid; }
+        .tx-meta { color: #3730a3; font-weight: 600; }
+        @media print { body { padding: 0; max-width: none; } }
+      `;
+      return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${escapeHtml(session.title || 'Minuta Note')}</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet"><style>${css}</style></head><body>${body}</body></html>`;
+    }
+
+    function buildPlainText(session) {
+      const o = session.output || {};
+      const isSummary = session.mode === 'summary';
+      const lines = [
+        session.title || 'Minuta Note',
+        `Mode: ${isSummary ? 'General Summary' : 'Meeting Note'} | Duration: ${formatTime(session.durationSec || 0)}`,
+        ''
+      ];
+      if (o.summary) {
+        lines.push('EXECUTIVE SUMMARY', o.summary, '');
+      }
+      if (o.discussions?.length) {
+        lines.push(isSummary ? 'KEY TAKEAWAYS' : 'KEY POINTS');
+        o.discussions.forEach((d) => lines.push(`• ${d.replace(/^\[([^\]]+)\]\s*/, '$1: ')}`));
+        lines.push('');
+      }
+      if (!isSummary && o.decisions?.length) {
+        lines.push('DECISIONS');
+        o.decisions.forEach((d) => lines.push(`• ${d}`));
+        lines.push('');
+      }
+      if (!isSummary && o.actionItems?.length) {
+        lines.push('ACTION ITEMS');
+        o.actionItems.forEach((a) => lines.push(`• ${a.owner || '-'} — ${a.task || a.item || '-'} (${a.deadline || a.due || '-'})`));
+        lines.push('');
+      }
+      return lines.join('\n');
+    }
+
+    async function copyCleanOutput() {
+      const session = getActiveSessionSafe();
+      if (!session || !session.output) return showToast('No summary to copy yet.');
+      const plain = buildPlainText(session);
+      const html = buildExportHtml(session);
+      try {
+        if (window.ClipboardItem && navigator.clipboard?.write) {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([html], { type: 'text/html' }),
+              'text/plain': new Blob([plain], { type: 'text/plain' })
+            })
+          ]);
+        } else {
+          await navigator.clipboard.writeText(plain);
+        }
+        showToast('Copied cleanly!');
+      } catch (_) {
+        await navigator.clipboard.writeText(plain).catch(() => {});
+        showToast('Copied as plain text!');
+      }
+    }
+
+    function buildTranscriptPlainText(session) {
+      if (!session?.transcript?.length) return '';
+      return session.transcript.map((t) => `[${t.time || ''}] ${t.speaker || ''}: ${t.text || ''}`).join('\n');
+    }
+
+    async function copyTranscriptText() {
+      const session = getActiveSessionSafe();
+      const plain = buildTranscriptPlainText(session);
+      if (!plain) return showToast('No transcript to copy yet.');
+      try {
+        await navigator.clipboard.writeText(plain);
+        showToast('Transcript copied!');
+      } catch (_) {
+        fallbackCopy(plain);
+      }
+    }
+
+    async function exportWordDoc({ transcriptOnly = false } = {}) {
+      const session = getActiveSessionSafe();
+      if (!session) return showToast('No active session yet.');
+      if (transcriptOnly && !session.transcript?.length) return showToast('No transcript to export yet.');
+      if (!transcriptOnly && !session.output) return showToast('No summary to export yet.');
+      const base = (session.title || 'minuta_note').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 70);
+
+      // Prefer real .docx from backend so Word/WPS/mobile viewers keep formatting & Myanmar shaping
+      const cleanBackend = (state.backendUrl || '').trim().replace(/\/+$/, '');
+      if (cleanBackend) {
+        try {
+          const headers = { 'Content-Type': 'application/json' };
+          if (state.passcode) headers['x-passcode'] = state.passcode;
+          const res = await fetch(`${cleanBackend}/api/export-docx`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              title: session.title || 'Minuta Note',
+              mode: session.mode === 'summary' ? 'summary' : 'meeting',
+              duration_text: formatTime(session.durationSec || 0),
+              output: session.output || {},
+              transcript: session.transcript || [],
+              transcript_only: transcriptOnly
+            })
+          });
+          if (res.ok) {
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = transcriptOnly ? `${base}_Transcript.docx` : `${base}.docx`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast(transcriptOnly ? 'Transcript Word (.docx) downloaded!' : 'Meeting Note Word (.docx) downloaded!');
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // Fallback to local HTML .doc if backend is offline or waking up
+      const html = buildExportHtml(session, { includeTranscript: false, transcriptOnly });
+      const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = transcriptOnly ? `${base}_Transcript.doc` : `${base}.doc`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(transcriptOnly ? 'Transcript Word (.doc) downloaded!' : 'Meeting Note Word (.doc) downloaded!');
+    }
+
+    function exportPdfPrint({ transcriptOnly = false } = {}) {
+      const session = getActiveSessionSafe();
+      if (!session) return showToast('No active session yet.');
+      if (transcriptOnly && !session.transcript?.length) return showToast('No transcript to print yet.');
+      if (!transcriptOnly && !session.output) return showToast('No summary to print yet.');
+      const htmlContent = buildExportHtml(session, { includeTranscript: false, transcriptOnly });
+      let frame = document.getElementById('minutaPrintFrame');
+      if (frame) frame.remove();
+      frame = document.createElement('iframe');
+      frame.id = 'minutaPrintFrame';
+      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
+      document.body.appendChild(frame);
+      const doc = frame.contentWindow.document;
+      doc.open();
+      doc.write(htmlContent);
+      doc.close();
+      const triggerPrint = () => {
+        try {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+        } catch (_) {
+          const win = window.open('', '_blank');
+          if (!win) return showToast('Please allow popups to export PDF.');
+          win.document.open();
+          win.document.write(htmlContent);
+          win.document.close();
+          setTimeout(() => { win.focus(); win.print(); }, 600);
+        }
+      };
+      if (doc.fonts && doc.fonts.ready) {
+        doc.fonts.ready.then(() => setTimeout(triggerPrint, 250)).catch(() => setTimeout(triggerPrint, 700));
+      } else {
+        setTimeout(triggerPrint, 700);
+      }
+    }
+
+    $('copyOutputBtn').addEventListener('click', copyCleanOutput);
+    $('processBtn').addEventListener('click', transcribeAudioOnly);
+    $('summarizeBtn').addEventListener('click', generateSummaryFromTranscript);
+    $('exportDocBtn').addEventListener('click', () => exportWordDoc({ transcriptOnly: false }));
+    $('exportPdfBtn').addEventListener('click', () => exportPdfPrint({ transcriptOnly: false }));
+    $('exportMdBtn').addEventListener('click', exportMarkdown);
+    $('copyTranscriptBtn').addEventListener('click', copyTranscriptText);
+    $('exportTxDocBtn').addEventListener('click', () => exportWordDoc({ transcriptOnly: true }));
+    $('exportTxPdfBtn').addEventListener('click', () => exportPdfPrint({ transcriptOnly: true }));
+    $('transcriptSummarizeBtn').addEventListener('click', generateSummaryFromTranscript);
+    $('clearUploadedFileBtn').addEventListener('click', () => {
+      state.uploadedFile = null;
+      state.uploadedDurationSec = 0;
+      if (state.uploadedBlobUrl) {
+        try { URL.revokeObjectURL(state.uploadedBlobUrl); } catch (err) {}
+        state.uploadedBlobUrl = '';
+      }
+      $('audioUploadInput').value = '';
+      $('uploadedAudioPlayer').removeAttribute('src');
+      $('uploadedFileInfo').classList.add('hidden');
+      $('chunkBadge').textContent = state.recordedChunks.length ? `Chunk #${state.recordedChunks.length}` : 'Chunk #0';
+      $('timerDisplay').textContent = formatTime(state.elapsedSec);
+      $('processBtn').disabled = state.recordedChunks.length === 0;
+      showToast('Imported file removed');
+    });
+
+    $('audioUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      state.uploadedFile = file;
+      state.recordedChunks = [];
+      state.uploadedDurationSec = 0;
+
+      if (state.uploadedBlobUrl) {
+        try { URL.revokeObjectURL(state.uploadedBlobUrl); } catch (err) {}
+      }
+      const url = URL.createObjectURL(file);
+      state.uploadedBlobUrl = url;
+
+      const mime = resolveAudioMime(file, file.name);
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      $('uploadedFileName').textContent = file.name;
+      $('uploadedFileMeta').textContent = `${sizeMB} MB • ${mime}`;
+      $('uploadedAudioPlayer').src = url;
+      $('uploadedFileInfo').classList.remove('hidden');
+
+      const probe = new Audio(url);
+      probe.addEventListener('loadedmetadata', () => {
+        if (Number.isFinite(probe.duration) && probe.duration > 0) {
+          state.uploadedDurationSec = Math.round(probe.duration);
+          $('timerDisplay').textContent = formatTime(state.uploadedDurationSec);
+        }
+      });
+
+      $('chunkBadge').textContent = 'File Ready';
+      $('processBtn').disabled = false;
+      showToast(`Imported: ${file.name} (${sizeMB} MB)`);
+    });
+
+    $('sessionsList').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('.delete-session-btn');
+      if (delBtn) {
+        e.stopPropagation();
+        const delId = delBtn.dataset.deleteId;
+        state.sessions = state.sessions.filter((s) => s.id !== delId);
+        if (state.activeSessionId === delId) {
+          state.activeSessionId = state.sessions[0]?.id || null;
+        }
+        saveSessionsToHistory();
+        renderSessionsList();
+        if (state.activeSessionId) {
+          renderActiveSession();
+        } else {
+          $('activeTitleInput').value = '';
+          $('tab-output').innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">မှတ်တမ်းအသစ်တစ်ခု စတင်ရန် Record (သို့) Audio ဖိုင်တင်ပါ။</p>';
+          $('transcriptList').innerHTML = '';
+          $('chunksList').innerHTML = '';
+        }
+        showToast('Session deleted');
+        return;
+      }
+      const btn = e.target.closest('.session-item');
+      if (!btn) return;
+      state.activeSessionId = btn.dataset.sessionId;
+      renderSessionsList();
+      renderActiveSession();
+    });
+
+    $('activeTitleInput').addEventListener('input', (e) => {
+      const session = state.sessions.find((s) => s.id === state.activeSessionId);
+      if (session) {
+        session.title = e.target.value;
+        saveSessionsToHistory();
+        renderSessionsList();
+      }
+    });
+
+    $('transcriptSearchInput').addEventListener('input', () => {
+      const session = state.sessions.find((s) => s.id === state.activeSessionId);
+      if (session) renderTranscript(session);
+    });
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Settings Modal
+    $('openSettingsBtn').addEventListener('click', () => {
+      $('backendUrlInput').value = state.backendUrl;
+      $('passcodeInput').value = state.passcode;
+      $('apiKeyInput').value = state.apiKey;
+      $('chunkDurationSelect').value = String(state.chunkIntervalSec);
+      $('settingsModal').classList.remove('hidden');
+    });
+    $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
+    $('saveSettingsBtn').addEventListener('click', () => {
+      const rawUrl = $('backendUrlInput').value.trim();
+      if (rawUrl && !rawUrl.startsWith('https://')) {
+        const box = $('apiTestResult');
+        box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-amber-50 text-amber-800 border border-amber-200';
+        box.textContent = 'Preview မှ ချိတ်ဆက်ရန် Backend URL သည် https:// ဖြင့် စတင်ရပါမည် (Local server ကို HTML ဖိုင် download ဆွဲ၍ တိုက်ရိုက်ဖွင့်သုံးနိုင်ပါသည်)။';
+        box.classList.remove('hidden');
+        return;
+      }
+      state.backendUrl = rawUrl;
+      state.passcode = $('passcodeInput').value.trim();
+      state.apiKey = $('apiKeyInput').value.trim();
+      state.chunkIntervalSec = parseInt($('chunkDurationSelect').value, 10) || 600;
+      try {
+        localStorage.setItem('scribemm_backend_url', state.backendUrl);
+        localStorage.setItem('scribemm_passcode', state.passcode);
+        localStorage.setItem('scribemm_api_key', state.apiKey);
+        localStorage.setItem('scribemm_chunk_sec', String(state.chunkIntervalSec));
+      } catch (e) {}
+      updateApiBadge();
+      $('settingsModal').classList.add('hidden');
+      showToast('Settings saved');
+    });
+    $('testApiKeyBtn').addEventListener('click', async () => {
+      const backendUrl = $('backendUrlInput').value.trim().replace(/\/+$/, '');
+      const passcode = $('passcodeInput').value.trim();
+      const key = $('apiKeyInput').value.trim();
+      const box = $('apiTestResult');
+      if (!backendUrl && !key) {
+        box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-amber-50 text-amber-800 border border-amber-200';
+        box.textContent = 'Please enter a Backend URL (with Passcode) or a Gemini API Key first.';
+        box.classList.remove('hidden');
+        return;
+      }
+      box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-slate-100 text-slate-700';
+      box.textContent = backendUrl ? 'Testing Online & Passcode...' : 'Testing connection to Gemini 3.5 Flash Lite...';
+      box.classList.remove('hidden');
+      try {
+        const messages = [];
+        if (backendUrl) {
+          const authResp = await fetch(`${backendUrl}/api/auth/verify`, {
+            method: 'POST',
+            headers: getBackendHeaders({}, passcode, key)
+          });
+          if (authResp.status === 401) throw new Error('Backend Passcode မှားနေပါသည် (Unauthorized)။');
+          if (!authResp.ok) throw new Error(`Backend connection failed (${authResp.status})`);
+          const authData = await authResp.json();
+          const keyNote = key ? 'using your personal API Key override' : (authData.server_has_key ? 'using server Gemini Key' : 'no server key (enter personal Gemini Key)');
+          messages.push(`Backend OK (${keyNote})`);
+        }
+        if (key) {
+          await callGeminiRaw([{ text: 'Reply with OK' }], { temperature: 0, jsonMode: false, keyOverride: key });
+          messages.push('Gemini API Key OK');
+        }
+        box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
+        box.textContent = `Connection successful! ${messages.join(' • ')}`;
+      } catch (err) {
+        box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-rose-50 text-rose-800 border border-rose-200';
+        box.textContent = `Connection failed: ${err.message}`;
+      }
+    });
+
+    $('clearApiKeyBtn').addEventListener('click', () => {
+      state.apiKey = '';
+      state.passcode = '';
+      $('apiKeyInput').value = '';
+      $('passcodeInput').value = '';
+      try {
+        localStorage.removeItem('scribemm_api_key');
+        localStorage.removeItem('scribemm_passcode');
+      } catch (e) {}
+      updateApiBadge();
+      showToast('Credentials cleared');
+    });
+
+    $('closeErrorBannerBtn').addEventListener('click', hideErrorBanner);
+    $('errorOpenSettingsBtn').addEventListener('click', () => {
+      $('backendUrlInput').value = state.backendUrl;
+      $('passcodeInput').value = state.passcode;
+      $('apiKeyInput').value = state.apiKey;
+      $('chunkDurationSelect').value = String(state.chunkIntervalSec);
+      $('settingsModal').classList.remove('hidden');
+    });
+
+    // Init
+    updateApiBadge();
+    renderSessionsList();
+    renderActiveSession();
+    drawWaveform(false);
+
+    window.addEventListener('beforeunload', (e) => {
+      if (state.isRecording || state.isProcessing) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  </script>
+</body>
+</html>
