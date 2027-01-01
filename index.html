@@ -1,2196 +1,1697 @@
 <!DOCTYPE html>
 <html lang="my">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Minuta — Myanmar &amp; English Meeting Note App</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Inter', 'Noto Sans Myanmar', system-ui, -apple-system, sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
-    }
-    .myanmar-text {
-      font-family: 'Noto Sans Myanmar', 'Inter', sans-serif;
-      line-height: 1.85;
-    }
-    .pulse-ring {
-      animation: pulseRing 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-    }
-    @keyframes pulseRing {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.12); }
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Business Workflow Designer</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=Noto+Sans+Myanmar:wght@300;400;600;700&display=swap');
+
+:root {
+  --bg: #080810;
+  --s1: #0f0f1a;
+  --s2: #151525;
+  --s3: #1c1c30;
+  --s4: #232338;
+  --b1: #252540;
+  --b2: #32325a;
+  --b3: #42426a;
+  --a1: #5b8af0;   /* blue */
+  --a2: #00c9a0;   /* teal */
+  --a3: #f08a3c;   /* orange */
+  --a4: #b86cf0;   /* purple */
+  --a5: #f05c5c;   /* red */
+  --a6: #f0d84c;   /* yellow */
+  --t1: #e0e4f8;
+  --t2: #8890b8;
+  --t3: #50507a;
+  --t4: #30304a;
+  --font: 'Noto Sans Myanmar','IBM Plex Mono',monospace;
+  --mono: 'IBM Plex Mono',monospace;
+  --r: 10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--t1);font-family:var(--font);display:flex;flex-direction:column;height:100vh;}
+
+/* ── HEADER ── */
+#hdr{height:50px;background:var(--s1);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 14px;gap:10px;flex-shrink:0;z-index:200;}
+.hlogo{width:28px;height:28px;background:linear-gradient(135deg,var(--a1),var(--a2));border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+#hdr h1{font-size:12px;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--a2),var(--a1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:var(--mono);}
+.hsep{flex:1;}
+.hb{background:var(--s2);border:1px solid var(--b1);color:var(--t2);border-radius:7px;padding:5px 12px;font-size:11px;cursor:pointer;font-family:var(--font);transition:all .15s;white-space:nowrap;}
+.hb:hover{border-color:var(--a1);color:var(--t1);}
+.hb.p{background:linear-gradient(135deg,var(--a1),#3a6de0);color:#fff;border:none;}
+.hb.p:hover{filter:brightness(1.1);}
+.hb.g{background:linear-gradient(135deg,var(--a2),#009e80);color:#fff;border:none;}
+.hb.g:hover{filter:brightness(1.1);}
+
+/* ── LAYOUT ── */
+#wrap{display:flex;flex:1;overflow:hidden;}
+
+/* ── LEFT PANEL ── */
+#lp{width:290px;min-width:270px;background:var(--s1);border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow:hidden;}
+.tabs{display:flex;border-bottom:1px solid var(--b1);flex-shrink:0;}
+.tab{flex:1;padding:9px 0;font-size:10px;font-weight:700;letter-spacing:.8px;text-align:center;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;font-family:var(--mono);}
+.tab.on{color:var(--a1);border-bottom-color:var(--a1);}
+.pb{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;}
+.pb.hide{display:none;}
+.lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(--t4);margin-bottom:5px;font-family:var(--mono);}
+
+/* btype */
+.btg{display:grid;grid-template-columns:1fr 1fr;gap:5px;}
+.btb{background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:7px 5px;font-size:10px;color:var(--t3);cursor:pointer;text-align:center;transition:all .15s;font-family:var(--font);}
+.btb:hover{border-color:var(--b2);color:var(--t2);}
+.btb.on{background:rgba(91,138,240,.1);border-color:var(--a1);color:var(--a1);}
+
+/* textarea */
+#sta{background:var(--s2);border:1px solid var(--b1);border-radius:8px;color:var(--t1);font-family:var(--font);font-size:12px;line-height:1.8;padding:10px;resize:none;height:160px;width:100%;outline:none;transition:border-color .2s;}
+#sta:focus{border-color:var(--a1);}
+#sta::placeholder{color:var(--t4);font-size:11px;}
+
+/* suggestions */
+.sugbox{background:var(--s2);border:1px solid var(--b1);border-radius:8px;overflow:hidden;}
+.sughdr{padding:7px 11px;font-size:9px;font-weight:700;letter-spacing:1px;color:var(--a2);border-bottom:1px solid var(--b1);background:rgba(0,201,160,.05);font-family:var(--mono);}
+.sugitems{max-height:130px;overflow-y:auto;}
+.si{padding:7px 11px;font-size:11px;color:var(--t3);cursor:pointer;border-bottom:1px solid var(--b1);transition:all .12s;display:flex;align-items:flex-start;gap:7px;}
+.si:last-child{border-bottom:none;}
+.si:hover{background:rgba(91,138,240,.07);color:var(--t1);}
+.si-ic{font-size:13px;flex-shrink:0;margin-top:1px;}
+.si-dept{font-size:8px;padding:1px 5px;border-radius:3px;display:inline-block;margin-top:2px;opacity:.8;}
+
+/* gen btn */
+.gbtn{background:linear-gradient(135deg,var(--a1),#3a6de0);color:#fff;border:none;border-radius:8px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;width:100%;font-family:var(--font);transition:all .2s;letter-spacing:.5px;}
+.gbtn:hover{filter:brightness(1.1);transform:translateY(-1px);box-shadow:0 5px 18px rgba(91,138,240,.3);}
+.gbtn:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none;}
+
+/* dept */
+.dlist{display:flex;flex-direction:column;gap:3px;}
+.di{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:7px 9px;font-size:11px;transition:all .15s;}
+.dd{width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+.dn{flex:1;}
+.dc{font-size:9px;color:var(--t4);}
+.dar{display:flex;gap:5px;}
+.dar .ib{background:transparent;border:none;color:var(--t4);cursor:pointer;font-size:12px;padding:2px 4px;border-radius:4px;}
+.dar .ib:hover{color:var(--a5);background:rgba(240,92,92,.1);}
+.adr{display:flex;gap:6px;}
+.adi{flex:1;background:var(--s2);border:1px solid var(--b1);border-radius:6px;color:var(--t1);padding:6px 9px;font-size:11px;font-family:var(--font);outline:none;}
+.adi:focus{border-color:var(--a1);}
+.ib2{background:var(--s2);border:1px solid var(--b1);border-radius:6px;color:var(--t2);width:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;transition:all .15s;}
+.ib2:hover{border-color:var(--a2);color:var(--a2);}
+
+/* palette */
+.npal{display:flex;flex-direction:column;gap:5px;}
+.pn{display:flex;align-items:center;gap:9px;background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:7px 10px;cursor:grab;font-size:11px;color:var(--t2);transition:all .15s;user-select:none;}
+.pn:hover{border-color:var(--b2);color:var(--t1);transform:translateX(2px);}
+.pnsh{width:26px;height:18px;flex-shrink:0;}
+
+/* ── TEMPLATE PANEL ── */
+.tpl-search{background:var(--s2);border:1px solid var(--b1);border-radius:7px;color:var(--t1);padding:8px 11px;font-size:12px;font-family:var(--font);outline:none;width:100%;}
+.tpl-search:focus{border-color:var(--a1);}
+.tcat{margin-bottom:4px;}
+.tcathdr{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--t3);padding:6px 0 4px;font-family:var(--mono);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;}
+.tcathdr span{flex:1;}
+.tcatarrow{transition:transform .2s;font-size:10px;}
+.tcat.collapsed .tcatarrow{transform:rotate(-90deg);}
+.tcat.collapsed .tcard-grid{display:none;}
+.tcard-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:4px;}
+.tcard{background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:9px 8px;cursor:pointer;transition:all .18s;position:relative;overflow:hidden;}
+.tcard:hover{border-color:var(--a1);transform:translateY(-1px);box-shadow:0 4px 16px rgba(91,138,240,.15);}
+.tcard.active{border-color:var(--a2);background:rgba(0,201,160,.06);}
+.tcard-icon{font-size:20px;margin-bottom:5px;}
+.tcard-name{font-size:10px;font-weight:700;color:var(--t1);line-height:1.3;margin-bottom:2px;}
+.tcard-desc{font-size:9px;color:var(--t3);line-height:1.4;}
+.tcard-nodes{position:absolute;top:7px;right:7px;font-size:8px;background:var(--b1);padding:2px 5px;border-radius:3px;color:var(--t3);font-family:var(--mono);}
+.tcard-tag{font-size:8px;padding:2px 6px;border-radius:3px;margin-top:4px;display:inline-block;font-family:var(--mono);}
+
+/* ── CANVAS ── */
+#cvwrap{flex:1;position:relative;overflow:hidden;background:var(--bg);
+  background-image:radial-gradient(circle at 15% 30%,rgba(91,138,240,.04) 0%,transparent 45%),radial-gradient(circle at 85% 70%,rgba(0,201,160,.03) 0%,transparent 45%),linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:100% 100%,100% 100%,24px 24px,24px 24px;}
+#cvscroll{width:100%;height:100%;overflow:auto;}
+#cvsvg{display:block;cursor:default;}
+
+/* loading */
+#ldg{position:absolute;inset:0;background:rgba(8,8,16,.88);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:50;backdrop-filter:blur(4px);}
+#ldg.on{display:flex;}
+.spin{width:40px;height:40px;border:3px solid var(--b2);border-top-color:var(--a1);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* placeholder */
+#ph{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;color:var(--t4);pointer-events:none;}
+#ph .phi{font-size:50px;opacity:.15;margin-bottom:10px;}
+#ph p{font-size:12px;line-height:2.2;}
+
+/* edit popup */
+#ep{position:absolute;background:var(--s1);border:1px solid var(--b2);border-radius:12px;padding:13px;width:230px;box-shadow:0 14px 44px rgba(0,0,0,.6);z-index:100;display:none;}
+#ep.on{display:block;}
+#ep h4{font-size:10px;color:var(--t3);margin-bottom:9px;letter-spacing:1px;font-family:var(--mono);}
+#eli{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:6px;color:var(--t1);padding:7px 9px;font-size:12px;font-family:var(--font);outline:none;margin-bottom:7px;}
+#eli:focus{border-color:var(--a1);}
+.etr{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:8px;}
+.ech{padding:3px 8px;border-radius:20px;font-size:9px;font-weight:700;cursor:pointer;border:1px solid transparent;transition:all .12s;font-family:var(--mono);}
+.eds{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:6px;color:var(--t1);padding:6px 9px;font-size:11px;font-family:var(--font);outline:none;margin-bottom:8px;}
+.eac{display:flex;gap:5px;}
+.esv{flex:1;background:var(--a1);border:none;border-radius:6px;color:#fff;padding:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);}
+.edl{background:rgba(240,92,92,.1);border:1px solid var(--a5);border-radius:6px;color:var(--a5);padding:6px 9px;font-size:11px;cursor:pointer;font-family:var(--font);}
+.ecl{background:var(--s2);border:1px solid var(--b1);border-radius:6px;color:var(--t2);padding:6px 9px;font-size:11px;cursor:pointer;font-family:var(--font);}
+
+/* toasts */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);border-radius:8px;padding:9px 18px;font-size:12px;z-index:999;display:none;pointer-events:none;}
+.toast.on{display:block;}
+.toast.err{background:rgba(240,92,92,.12);border:1px solid var(--a5);color:var(--a5);}
+.toast.ok{background:rgba(0,201,160,.1);border:1px solid var(--a2);color:var(--a2);}
+
+/* edge hint */
+#ehint{position:absolute;bottom:10px;right:10px;font-size:10px;color:var(--t3);background:var(--s1);border:1px solid var(--b1);border-radius:7px;padding:7px 11px;display:none;}
+
+/* edge edit popup */
+#eep{position:absolute;background:var(--s1);border:1px solid var(--b2);border-radius:12px;padding:13px;width:240px;box-shadow:0 14px 44px rgba(0,0,0,.6);z-index:101;display:none;}
+#eep.on{display:block;}
+#eep h4{font-size:10px;color:var(--t3);margin-bottom:9px;letter-spacing:1px;font-family:var(--mono);}
+.ee-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--t4);margin-bottom:4px;font-family:var(--mono);text-transform:uppercase;display:block;}
+#ee-label{width:100%;background:var(--s2);border:1px solid var(--b1);border-radius:6px;color:var(--t1);padding:6px 9px;font-size:12px;font-family:var(--font);outline:none;margin-bottom:8px;}
+#ee-label:focus{border-color:var(--a1);}
+.ee-row{margin-bottom:9px;}
+.ee-styles{display:flex;gap:5px;flex-wrap:wrap;}
+.ee-sty{background:var(--s2);border:1px solid var(--b1);border-radius:6px;padding:5px 10px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;font-size:10px;color:var(--t2);font-family:var(--mono);}
+.ee-sty:hover{border-color:var(--b2);color:var(--t1);}
+.ee-sty.on{border-color:var(--a1);color:var(--a1);background:rgba(91,138,240,.1);}
+.ee-colors{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.ee-col{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;flex-shrink:0;}
+.ee-col:hover{transform:scale(1.2);}
+.ee-col.on{border-color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.5);}
+.ee-widths{display:flex;gap:5px;}
+.ee-wid{background:var(--s2);border:1px solid var(--b1);border-radius:6px;padding:5px 10px;cursor:pointer;font-size:10px;color:var(--t2);font-family:var(--mono);transition:all .15s;display:flex;align-items:center;gap:4px;}
+.ee-wid:hover{border-color:var(--b2);color:var(--t1);}
+.ee-wid.on{border-color:var(--a1);color:var(--a1);background:rgba(91,138,240,.1);}
+.ee-arrows{display:flex;gap:5px;flex-wrap:wrap;}
+.ee-arr{background:var(--s2);border:1px solid var(--b1);border-radius:6px;padding:5px 11px;cursor:pointer;font-size:13px;color:var(--t2);transition:all .15s;}
+.ee-arr:hover{border-color:var(--b2);color:var(--t1);}
+.ee-arr.on{border-color:var(--a1);background:rgba(91,138,240,.1);}
+.ee-actions{display:flex;gap:5px;margin-top:10px;}
+.ee-sv{flex:1;background:var(--a1);border:none;border-radius:6px;color:#fff;padding:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);}
+.ee-dl{background:rgba(240,92,92,.1);border:1px solid var(--a5);border-radius:6px;color:var(--a5);padding:6px 9px;font-size:11px;cursor:pointer;font-family:var(--font);}
+.ee-cl{background:var(--s2);border:1px solid var(--b1);border-radius:6px;color:var(--t2);padding:6px 9px;font-size:11px;cursor:pointer;font-family:var(--font);}
+
+/* layout direction */
+.ldir{display:flex;gap:5px;}
+.ldir-btn{flex:1;background:var(--s2);border:1px solid var(--b1);border-radius:7px;padding:7px 5px;font-size:10px;color:var(--t3);cursor:pointer;text-align:center;font-family:var(--mono);font-weight:700;transition:all .15s;}
+.ldir-btn:hover{border-color:var(--b2);color:var(--t2);}
+.ldir-btn.on{background:rgba(91,138,240,.1);border-color:var(--a1);color:var(--a1);}
+.hb.edge-on{border-color:var(--a2) !important;color:var(--a2) !important;}
+
+/* template modal */
+#tmod{position:fixed;inset:0;background:rgba(8,8,16,.7);z-index:300;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+#tmod.on{display:flex;}
+#tmodbox{background:var(--s1);border:1px solid var(--b2);border-radius:14px;width:680px;max-width:95vw;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.7);}
+#tmodhdr{padding:16px 20px;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:10px;}
+#tmodhdr h2{font-size:15px;font-weight:700;background:linear-gradient(90deg,var(--a2),var(--a1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.tmod-search{flex:1;background:var(--s2);border:1px solid var(--b1);border-radius:7px;color:var(--t1);padding:7px 11px;font-size:12px;font-family:var(--font);outline:none;}
+.tmod-search:focus{border-color:var(--a1);}
+.tmod-close{background:transparent;border:none;color:var(--t3);font-size:20px;cursor:pointer;padding:0 4px;}
+.tmod-close:hover{color:var(--t1);}
+.tmod-cats{display:flex;gap:6px;padding:10px 20px;border-bottom:1px solid var(--b1);overflow-x:auto;flex-shrink:0;}
+.tmod-cat{background:var(--s2);border:1px solid var(--b1);border-radius:20px;padding:5px 13px;font-size:10px;font-weight:700;color:var(--t3);cursor:pointer;white-space:nowrap;transition:all .15s;font-family:var(--mono);}
+.tmod-cat:hover{color:var(--t2);}
+.tmod-cat.on{background:rgba(91,138,240,.12);border-color:var(--a1);color:var(--a1);}
+#tmod-grid{flex:1;overflow-y:auto;padding:16px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.tmod-card{background:var(--s2);border:1px solid var(--b1);border-radius:10px;padding:14px;cursor:pointer;transition:all .18s;position:relative;}
+.tmod-card:hover{border-color:var(--a1);transform:translateY(-2px);box-shadow:0 6px 20px rgba(91,138,240,.15);}
+.tmod-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
+.tmod-card-icon{font-size:24px;}
+.tmod-card-tag{font-size:8px;padding:2px 7px;border-radius:10px;font-family:var(--mono);font-weight:700;}
+.tmod-card-name{font-size:12px;font-weight:700;color:var(--t1);margin-bottom:4px;}
+.tmod-card-desc{font-size:10px;color:var(--t3);line-height:1.5;}
+.tmod-card-meta{display:flex;gap:8px;margin-top:8px;font-size:9px;color:var(--t4);font-family:var(--mono);}
+.tmod-prev{margin-top:8px;background:var(--s3);border-radius:6px;padding:6px;display:flex;align-items:center;justify-content:center;min-height:50px;}
+
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px;}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- Top Navigation -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
-          </svg>
-        </div>
-        <div class="truncate">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">Minuta</h1>
-          <p class="text-[11px] text-slate-500 hidden sm:block truncate">Meeting Notes</p>
-        </div>
-      </div>
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hlogo">⚙</div>
+  <h1>WORKFLOW DESIGNER</h1>
+  <div class="hsep"></div>
+  <button class="hb g" onclick="openTemplateModal()">📋 Templates</button>
+  <button class="hb" onclick="clearAll()">🗑 Clear</button>
+  <button class="hb" id="hb-layout-h" onclick="setLayoutDir('horizontal')" title="Horizontal Layout (Left→Right)">⬛ H-Layout</button>
+  <button class="hb" id="hb-layout-v" onclick="setLayoutDir('vertical')" title="Vertical Layout (Top→Bottom)">⬛ V-Layout</button>
+  <button class="hb" onclick="toggleEdgeMode()">↗ Edge</button>
+  <button class="hb p" onclick="exportSVG()">⬇ Export</button>
+</div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">
-          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-          <span class="hidden sm:inline">Demo Mode</span>
-          <span class="sm:hidden">Demo</span>
-        </span>
-        <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span>API &amp; Settings</span>
-        </button>
-      </div>
+<!-- MAIN -->
+<div id="wrap">
+  <!-- LEFT -->
+  <div id="lp">
+    <div class="tabs">
+      <div class="tab on" onclick="swTab('gen',this)">✨ Generate</div>
+      <div class="tab" onclick="swTab('depts',this)">🏢 Depts</div>
+      <div class="tab" onclick="swTab('nodes',this)">＋ Nodes</div>
     </div>
-  </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-    <!-- Left Column: Recorder & Session List -->
-    <section class="lg:col-span-4 flex flex-col gap-4">
-
-      <!-- Recorder Card -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-semibold text-slate-900">Recorder</h2>
-          <span id="recStateLabel" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Ready</span>
-        </div>
-
-        <!-- Mode & Language Selectors -->
-        <div class="grid grid-cols-2 gap-2 mb-4">
-          <div>
-            <label for="modeSelect" class="block text-[11px] font-medium text-slate-500 mb-1">Output Mode</label>
-            <select id="modeSelect" class="w-full text-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="meeting">Meeting Note</option>
-              <option value="summary">General Summary</option>
-            </select>
-          </div>
-          <div>
-            <label for="langSelect" class="block text-[11px] font-medium text-slate-500 mb-1">Language</label>
-            <select id="langSelect" class="w-full text-xs rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="bilingual">Myanmar + English</option>
-              <option value="my">Myanmar Only</option>
-              <option value="en">English Only</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Timer & Waveform -->
-        <div class="bg-slate-900 rounded-xl p-4 text-white mb-4">
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-2">
-              <span id="recDot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-              <span id="timerDisplay" class="text-2xl font-mono font-semibold tracking-wider">00:00:00</span>
-            </div>
-            <span id="chunkBadge" class="text-[11px] bg-slate-800 text-slate-300 px-2 py-0.5 rounded-md border border-slate-700">
-              Chunk #0
-            </span>
-          </div>
-          <canvas id="waveformCanvas" class="w-full h-14 rounded-lg bg-slate-950/60"></canvas>
-          <div class="flex items-center justify-between mt-2 text-[11px] text-slate-400">
-            <span id="storageStatus">Auto-save Ready</span>
-            <span id="chunkIntervalLabel">10 min / chunk</span>
-          </div>
-        </div>
-        <!-- Audio Source Selector -->
-        <div class="mb-3">
-          <label for="audioSourceSelect" class="block text-[11px] font-medium text-slate-600 mb-1">Audio Source</label>
-          <select id="audioSourceSelect" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="mic">Microphone Only</option>
-            <option value="meeting_tab">Online Meeting / Webinar (Tab Audio + Mic)</option>
-          </select>
-        </div>
-        <!-- Record Controls -->
-        <div class="flex items-center gap-2 mb-3">
-          <button id="recordBtn" type="button" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" /></svg>
-            <span>Start Recording</span>
-          </button>
-          <button id="pauseBtn" type="button" disabled class="px-3 py-2.5 rounded-xl text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
-            Pause
-          </button>
-          <button id="stopBtn" type="button" disabled class="px-3 py-2.5 rounded-xl text-xs font-medium bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed transition">
-            Stop
-          </button>
-        </div>
-
-        <!-- Upload Audio & 2-Step Process Actions -->
-        <div class="pt-3 border-t border-slate-100 flex flex-col gap-2">
-          <label class="w-full cursor-pointer inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-medium border border-dashed border-slate-300 text-slate-600 hover:border-indigo-400 hover:text-indigo-600 hover:bg-indigo-50/40 transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-            </svg>
-            <span>Upload Audio</span>
-            <input id="audioUploadInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm,.mp4" class="hidden" />
-          </label>
-
-          <div id="uploadedFileInfo" class="hidden p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span id="uploadedFileName" class="font-semibold text-slate-800 truncate flex-1"></span>
-              <span id="uploadedFileMeta" class="text-slate-500 shrink-0"></span>
-              <button id="clearUploadedFileBtn" type="button" title="Remove file" class="text-rose-500 hover:text-rose-700 font-bold px-1">✕</button>
-            </div>
-            <audio id="uploadedAudioPlayer" controls class="w-full h-8"></audio>
-          </div>
-
-          <button id="processBtn" type="button" disabled class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition">
-            <span>Transcribe Audio</span>
-          </button>
-
-          <button id="summarizeBtn" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition">
-            <span>Generate Summary</span>
-          </button>
+    <!-- Generate -->
+    <div class="pb" id="tab-gen">
+      <div>
+        <div class="lbl">Business Type</div>
+        <div class="btg">
+          <button class="btb on" onclick="setBT('manufacturing',this)">🏭 Manufacturing</button>
+          <button class="btb" onclick="setBT('service',this)">🤝 Service</button>
+          <button class="btb" onclick="setBT('retail',this)">🛒 Retail</button>
+          <button class="btb" onclick="setBT('logistics',this)">🚚 Logistics</button>
+          <button class="btb" onclick="setBT('finance',this)">💰 Finance</button>
+          <button class="btb" onclick="setBT('healthcare',this)">🏥 Healthcare</button>
         </div>
       </div>
-
-      <!-- Saved Sessions List -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex-1 flex flex-col min-h-[240px]">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-semibold text-slate-900">Sessions</h2>
-          <span id="sessionCount" class="text-xs text-slate-500">0 items</span>
-        </div>
-        <div id="sessionsList" class="space-y-2 overflow-y-auto max-h-[340px] pr-1"></div>
+      <div>
+        <div class="lbl">လုပ်ဆောင်မှု အဆင့်များ</div>
+        <textarea id="sta" placeholder="ဥပမာ:&#10;1. Order လက်ခံသည်&#10;2. Stock စစ်ဆေးသည်&#10;3. Stock ရှိသလား?&#10;4. ဟုတ် - ပေးပို့ပြင်ဆင်&#10;5. မဟုတ် - Reorder&#10;6. ပေးပို့သည်&#10;7. ပြီးဆုံး" oninput="onTA()" onkeydown="onKey(event)"></textarea>
       </div>
-    </section>
+      <div id="sugbox" class="sugbox" style="display:none">
+        <div class="sughdr">💡 Suggestions <span style="font-size:8px;opacity:.6">(Tab ← အမြန်ထည့်ရန်)</span></div>
+        <div class="sugitems" id="sugitems"></div>
+      </div>
+      <button class="gbtn" id="genbtn" onclick="generate()">✨ Diagram ဆွဲပေးပါ</button>
+    </div>
 
-    <!-- Right Column: Output Workspace -->
-    <section class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[540px]">
-
-      <!-- Active Session Header -->
-      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-start justify-between gap-3 bg-slate-50/60">
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 mb-1">
-            <span id="activeModeBadge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-700">Meeting Note</span>
-            <span id="activeLangBadge" class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-emerald-100 text-emerald-700">MM + EN</span>
-            <span id="activeDurationBadge" class="text-[11px] text-slate-500">00:00</span>
-          </div>
-          <textarea id="activeTitleInput" rows="2" placeholder="Session Title..." class="w-full bg-transparent text-base sm:text-lg font-bold text-slate-900 leading-snug resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-md px-1 -ml-1"></textarea>
-        </div>
-
-                <div class="flex items-center gap-2 shrink-0 flex-wrap">
-          <button id="copyOutputBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition shadow-xs">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
-            </svg>
-            <span>Copy</span>
-          </button>
-          <button id="exportDocBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
-            <span>Word</span>
-          </button>
-          <button id="exportPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-white hover:bg-slate-900 transition shadow-xs">
-            <span>PDF</span>
-          </button>
-          <button id="exportMdBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition">
-            <span>.md</span>
-          </button>
+    <!-- Depts -->
+    <div class="pb hide" id="tab-depts">
+      <div class="lbl">Departments</div>
+      <div class="dlist" id="dlist"></div>
+      <div>
+        <div class="lbl">Department အသစ်</div>
+        <div class="adr">
+          <input class="adi" id="ndi" placeholder="အမည်..." onkeydown="if(event.key==='Enter')addDept()">
+          <div class="ib2" onclick="addDept()">+</div>
         </div>
       </div>
+      <div style="font-size:10px;color:var(--t4);line-height:1.8">💡 Node ကို double-click → Dept ပြောင်းနိုင်</div>
+    </div>
 
-      <!-- Tabs -->
-      <div class="px-4 sm:px-5 border-b border-slate-200 flex items-center gap-4 bg-white overflow-x-auto">
-        <button data-tab="output" type="button" class="tab-btn py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap">
-          Summary
-        </button>
-        <button data-tab="transcript" type="button" class="tab-btn py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-          Transcript
-        </button>
-        <button data-tab="chunks" type="button" class="tab-btn py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
-          Audio (<span id="tabChunkCount">0</span>)
-        </button>
-      </div>
-
-      <!-- Tab Content Area -->
-      <div class="flex-1 p-4 sm:p-6 overflow-y-auto">
-        <!-- Error Banner -->
-        <div id="errorBanner" class="hidden mb-4 p-4 rounded-xl bg-rose-50 border border-rose-200 flex items-start justify-between gap-3">
-          <div class="text-xs sm:text-sm text-rose-900 flex-1">
-            <p class="font-semibold">Transcription / Processing Notice</p>
-            <p id="errorBannerMsg" class="text-rose-700 text-xs mt-0.5 break-words myanmar-text"></p>
-            <button id="errorOpenSettingsBtn" type="button" class="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
-              Open API &amp; Settings
-            </button>
-          </div>
-          <button id="closeErrorBannerBtn" type="button" class="text-rose-500 hover:text-rose-700 text-xs font-semibold shrink-0">Dismiss</button>
-        </div>
-
-        <!-- Processing Banner -->
-        <div id="processingBanner" class="hidden mb-4 p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-3">
-          <svg class="w-5 h-5 text-indigo-600 animate-spin shrink-0" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-          </svg>
-          <div class="text-xs sm:text-sm text-indigo-900">
-            <p class="font-semibold" id="processingTitle">Processing audio...</p>
-            <p class="text-indigo-700 text-xs" id="processingDetail">Checking audio chunks</p>
-          </div>
-        </div>
-
-        <!-- Tab 1: Myanmar Output -->
-        <div id="tab-output" class="tab-panel space-y-5"></div>
-
-        <!-- Tab 2: Bilingual Transcript -->
-        <div id="tab-transcript" class="tab-panel hidden space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
-            <input id="transcriptSearchInput" type="text" placeholder="Search transcript (Myanmar or English)..." class="flex-1 text-xs sm:text-sm rounded-xl border border-slate-200 px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-              <button id="copyTranscriptBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
-                Copy
-              </button>
-              <button id="exportTxDocBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition">
-                Transcript Word
-              </button>
-              <button id="exportTxPdfBtn" type="button" class="px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 transition">
-                Transcript PDF
-              </button>
-              <button id="transcriptSummarizeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
-                Generate Summary &rarr;
-              </button>
-            </div>
-          </div>
-          <div id="transcriptList" class="space-y-3"></div>
-        </div>
-
-        <!-- Tab 3: Audio Chunks -->
-        <div id="tab-chunks" class="tab-panel hidden space-y-3">
-          <p class="text-xs text-slate-500">Long meetings are split into chunks and buffered locally in IndexedDB to prevent data loss.</p>
-          <div id="chunksList" class="space-y-2"></div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Settings Modal -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold text-slate-900">AI &amp; Recording Settings</h3>
-        <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-slate-600 p-1">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
-      <div class="space-y-4 text-xs sm:text-sm">
-        <div>
-          <label for="backendUrlInput" class="block font-medium text-slate-700 mb-1">Server URL (Optional — for long 2hr+ audio)</label>
-          <input id="backendUrlInput" type="url" placeholder="https://your-minuta-backend.onrender.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Splits long audio files on the server with FFmpeg before transcribing and summarizing.</p>
-        </div>
-
-        <div>
-          <label for="passcodeInput" class="block font-medium text-slate-700 mb-1">Access Passcode (Shared / Team Server)</label>
-          <input id="passcodeInput" type="password" placeholder="Enter server passcode (if required)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Required when your backend enforces a passcode. Lets you use the server's Gemini key without entering your own.</p>
-        </div>
-
-        <div>
-          <label for="apiKeyInput" class="block font-medium text-slate-700 mb-1">Gemini API Key (Optional — Direct / BYOK Override)</label>
-          <input id="apiKeyInput" type="password" placeholder="AQ... or AIzaSy..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <p class="text-[11px] text-slate-500 mt-1">Use directly in the browser without a backend, or override the server's key with your own.</p>
-
-        </div>
-
-        <div>
-          <label for="chunkDurationSelect" class="block font-medium text-slate-700 mb-1">Long Meeting Chunk Interval</label>
-          <select id="chunkDurationSelect" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="60">1 minute (Demo / Testing)</option>
-            <option value="300">5 minutes</option>
-            <option value="600" selected>10 minutes (Recommended for Long Meetings)</option>
-            <option value="900">15 minutes</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="apiTestResult" class="hidden mt-3 p-2.5 rounded-xl text-xs"></div>
-
-      <div class="mt-5 flex items-center justify-between gap-2">
-        <button id="testApiKeyBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Test Connection</button>
-        <div class="flex items-center gap-2">
-          <button id="clearApiKeyBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-rose-600 hover:bg-rose-50 transition">Clear Key</button>
-          <button id="saveSettingsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">Save Settings</button>
-        </div>
+    <!-- Nodes -->
+    <div class="pb hide" id="tab-nodes">
+      <div class="lbl">Node Types (Drag & Drop)</div>
+      <div class="npal" id="npal"></div>
+      <div style="font-size:10px;color:var(--t4);line-height:1.9;margin-top:6px">
+        💡 <strong style="color:var(--t2)">Double-click</strong> → Edit<br>
+        💡 <strong style="color:var(--t2)">Drag</strong> → Move node<br>
+        💡 <strong style="color:var(--t2)">Edge button</strong> → Connect nodes<br>
+        💡 <strong style="color:var(--t2)">Edge click</strong> → Delete edge
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition"></div>
-
-  <script>
-    // =========================================================================
-    // 1. STATE & SAMPLE DATA
-    // =========================================================================
-    const SAMPLE_SESSIONS = [];
-    const state = {
-      sessions: [...SAMPLE_SESSIONS],
-            activeSessionId: SAMPLE_SESSIONS[0]?.id || null,
-      activeTab: 'output',
-      backendUrl: 'https://minuta-backend-c96l.onrender.com',
-      passcode: '',
-      apiKey: '',
-      chunkIntervalSec: 600,
-      isRecording: false,
-      isPaused: false,
-      elapsedSec: 0,
-      currentChunkSec: 0,
-      recordedChunks: [],
-      uploadedFile: null,
-      mediaRecorder: null,
-      mediaStream: null,
-      audioContext: null,
-      analyser: null,
-      timerInterval: null,
-      animFrameId: null,
-      speechRecognition: null,
-      liveSpeechTranscript: [],
-      wakeLock: null,
-      isProcessing: false
-    };
-
-    const HISTORY_STORAGE_KEY = 'minuta_web_sessions_v1';
-    const MAX_HISTORY_SESSIONS = 25;
-
-    function sanitizeSessionForStorage(s) {
-      return {
-        id: s.id,
-        title: s.title || 'Untitled Session',
-        mode: s.mode || 'meeting',
-        language: s.language || 'mm-en',
-        createdAt: s.createdAt || '',
-        durationSec: s.durationSec || 0,
-        chunks: (s.chunks || []).map((c) => ({
-          id: c.id,
-          index: c.index,
-          label: c.label,
-          durationSec: c.durationSec || 0,
-          status: c.status || 'Saved'
-        })),
-        transcript: Array.isArray(s.transcript) ? s.transcript : [],
-        output: s.output || { summary: '', discussions: [], decisions: [], actionItems: [] }
-      };
-    }
-
-    function saveSessionsToHistory() {
-      try {
-        let toSave = state.sessions.slice(0, MAX_HISTORY_SESSIONS).map(sanitizeSessionForStorage);
-        while (toSave.length > 0) {
-          try {
-            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(toSave));
-            return;
-          } catch (quotaErr) {
-            // Drop oldest session and retry if browser storage quota is full
-            toSave.pop();
-          }
-        }
-        localStorage.removeItem(HISTORY_STORAGE_KEY);
-      } catch (e) {}
-    }
-
-    function loadSessionsFromHistory() {
-      try {
-        const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          state.sessions = parsed;
-          state.activeSessionId = parsed[0]?.id || null;
-        }
-      } catch (e) {}
-    }
-
-    try {
-      const savedBackend = localStorage.getItem('scribemm_backend_url');
-      const savedPasscode = localStorage.getItem('scribemm_passcode');
-      const savedKey = localStorage.getItem('scribemm_api_key');
-      const savedInterval = localStorage.getItem('scribemm_chunk_sec');
-      if (savedBackend !== null) state.backendUrl = savedBackend;
-      if (savedPasscode) state.passcode = savedPasscode;
-      if (savedKey) state.apiKey = savedKey;
-      if (savedInterval) state.chunkIntervalSec = parseInt(savedInterval, 10) || 600;
-    } catch (e) {}
-    loadSessionsFromHistory();
-
-    // =========================================================================
-    // 2. INDEXEDDB BUFFERING FOR LONG MEETINGS
-    // =========================================================================
-    let dbPromise = null;
-    function getDB() {
-      if (dbPromise) return dbPromise;
-      dbPromise = new Promise((resolve) => {
-        try {
-          const req = indexedDB.open('ScribeMM_AudioStore', 1);
-          req.onupgradeneeded = (ev) => {
-            const db = ev.target.result;
-            if (!db.objectStoreNames.contains('chunks')) {
-              db.createObjectStore('chunks', { keyPath: 'id' });
-            }
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => resolve(null);
-        } catch (err) {
-          resolve(null);
-        }
-      });
-      return dbPromise;
-    }
-
-    async function saveChunkToDB(chunkRecord) {
-      const db = await getDB();
-      if (!db) return;
-      try {
-        const tx = db.transaction('chunks', 'readwrite');
-        tx.objectStore('chunks').put(chunkRecord);
-      } catch (e) {}
-    }
-
-    // =========================================================================
-    // 3. DOM HELPERS & UTILITIES
-    // =========================================================================
-    const $ = (id) => document.getElementById(id);
-
-    function formatTime(sec) {
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = Math.floor(sec % 60);
-      return [h, m, s].map((v) => String(v).padStart(2, '0')).join(':');
-    }
-
-    function showToast(msg) {
-      const toast = $('toast');
-      toast.textContent = msg;
-      toast.classList.remove('hidden');
-      clearTimeout(toast._timer);
-      toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
-    }
-
-    function getBackendHeaders(extra = {}, passcodeOverride = null, keyOverride = null) {
-      const headers = { ...extra };
-      const pass = passcodeOverride !== null ? passcodeOverride : state.passcode;
-      const key = keyOverride !== null ? keyOverride : state.apiKey;
-      if (pass) headers['X-Passcode'] = pass;
-      if (key) headers['X-Gemini-Key'] = key;
-      return headers;
-    }
-
-    function updateApiBadge() {
-      const badge = $('apiStatusBadge');
-      if (state.backendUrl) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span><span class="hidden sm:inline">Online</span><span class="sm:hidden">Server</span>';
-      } else if (state.apiKey) {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="hidden sm:inline">Gemini Live Ready</span><span class="sm:hidden">Live</span>';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
-        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span class="hidden sm:inline">Demo Mode</span><span class="sm:hidden">Demo</span>';
-      }
-      $('chunkIntervalLabel').textContent = `${Math.round(state.chunkIntervalSec / 60)} min / chunk`;
-    }
-
-    // =========================================================================
-    // 4. RENDERING FUNCTIONS
-    // =========================================================================
-    function renderSessionsList() {
-      const list = $('sessionsList');
-      $('sessionCount').textContent = `${state.sessions.length} items`;
-      list.innerHTML = state.sessions.map((s) => {
-        const isActive = s.id === state.activeSessionId;
-        const modeLabel = s.mode === 'meeting' ? 'Meeting' : 'Summary';
-        const modeColor = s.mode === 'meeting' ? 'bg-indigo-100 text-indigo-700' : 'bg-teal-100 text-teal-700';
-        return `
-          <div class="session-item group relative w-full text-left p-3 rounded-xl border transition cursor-pointer ${isActive ? 'border-indigo-500 bg-indigo-50/50 shadow-xs' : 'border-slate-200 hover:border-slate-300 bg-white'}" data-session-id="${s.id}">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${modeColor}">${modeLabel}</span>
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] text-slate-400">${formatTime(s.durationSec)}</span>
-                <button type="button" data-delete-id="${s.id}" title="Delete session" class="delete-session-btn opacity-60 hover:opacity-100 text-slate-400 hover:text-rose-600 text-xs px-1">✕</button>
-              </div>
-            </div>
-            <p class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(s.title)}</p>
-            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(s.createdAt)} • ${s.chunks.length} chunk(s)</p>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderActiveSession() {
-      const session = state.sessions.find((s) => s.id === state.activeSessionId);
-      if (!session) return;
-
-      $('activeTitleInput').value = session.title;
-      $('activeModeBadge').textContent = session.mode === 'meeting' ? 'Meeting Note' : 'General Summary';
-      $('activeModeBadge').className = session.mode === 'meeting'
-        ? 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-100 text-indigo-700'
-        : 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-100 text-teal-700';
-
-      const langMap = { bilingual: 'MM + EN', my: 'Myanmar', en: 'English' };
-      $('activeLangBadge').textContent = langMap[session.language] || 'MM + EN';
-      $('activeDurationBadge').textContent = formatTime(session.durationSec);
-      $('tabChunkCount').textContent = session.chunks.length;
-
-      const out = session.output;
-      const outEl = $('tab-output');
-      let html = `
-        <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Executive Summary</h3>
-          <p class="text-sm text-slate-800 myanmar-text">${escapeHtml(out.summary)}</p>
-        </div>
-      `;
-
-      if (out.discussions && out.discussions.length > 0) {
-        html += `
-          <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">${session.mode === 'summary' ? 'Key Takeaways' : 'Key Points'}</h3>
-            <ul class="space-y-2">
-              ${out.discussions.map((d) => `
-                <li class="flex items-start gap-2.5 text-sm text-slate-800 myanmar-text bg-white p-3 rounded-xl border border-slate-100 shadow-2xs">
-                  <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-2.5 shrink-0"></span>
-                  <span>${escapeHtml(d).replace(/^\[([^\]]+)\]\s*/, '<strong class="text-slate-900 font-semibold">$1:</strong> ')}</span>
-                </li>
-              `).join('')}
-            </ul>
-          </div>
-        `;
-      }
-
-      if (session.mode === 'meeting' && out.decisions && out.decisions.length > 0) {
-        html += `
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2.5">ဆုံးဖြတ်ချက်များ (Key Decisions)</h3>
-            <ul class="space-y-2">
-              ${out.decisions.map((dec) => `
-                <li class="flex items-start gap-2.5 text-sm text-emerald-950 myanmar-text bg-emerald-50/70 p-3 rounded-xl border border-emerald-200">
-                  <svg class="w-4 h-4 text-emerald-600 mt-1 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
-                  <span>${escapeHtml(dec)}</span>
-                </li>
-              `).join('')}
-            </ul>
-          </div>
-        `;
-      }
-
-      if (session.mode === 'meeting' && out.actionItems && out.actionItems.length > 0) {
-        html += `
-          <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Action Items</h3>
-            <div class="overflow-x-auto rounded-xl border border-slate-200">
-              <table class="w-full text-left border-collapse text-xs sm:text-sm">
-                <thead class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                  <tr>
-                    <th class="py-2.5 px-3 font-semibold">Owner</th>
-                    <th class="py-2.5 px-3 font-semibold">လုပ်ဆောင်ရန် (Task)</th>
-                    <th class="py-2.5 px-3 font-semibold">သတ်မှတ်ရက် (Due)</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100 bg-white">
-                  ${out.actionItems.map((item) => `
-                    <tr>
-                      <td class="py-2.5 px-3 font-medium text-indigo-700 whitespace-nowrap">${escapeHtml(item.owner)}</td>
-                      <td class="py-2.5 px-3 text-slate-800 myanmar-text">${escapeHtml(item.task)}</td>
-                      <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(item.deadline)}</td>
-                    </tr>
-                  `).join('')}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        `;
-      }
-
-      outEl.innerHTML = html;
-      renderTranscript(session);
-
-      const chunksEl = $('chunksList');
-      if (session.chunks.length === 0) {
-        chunksEl.innerHTML = '<p class="text-xs text-slate-400">No audio chunks stored for this session.</p>';
-      } else {
-        chunksEl.innerHTML = session.chunks.map((c) => `
-          <div class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-xs">
-            <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center">#${c.index}</span>
-              <div>
-                <p class="font-semibold text-slate-800">Audio Segment ${c.index}</p>
-                <p class="text-slate-500">${formatTime(c.durationSec)} • ${c.sizeKB} KB</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-                          ${c.blobUrl ? `<audio controls src="${c.blobUrl}" class="h-7 w-40"></audio><a href="${c.blobUrl}" download="${escapeHtml(c.filename || c.name || 'audio_chunk.webm')}"
-                          
- class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">Download</a>` : ''}
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-700">${escapeHtml(c.status)}</span>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function renderTranscript(session) {
-      const query = $('transcriptSearchInput').value.trim().toLowerCase();
-      const filtered = session.transcript.filter((t) =>
-        !query || t.text.toLowerCase().includes(query) || t.speaker.toLowerCase().includes(query)
-      );
-      const list = $('transcriptList');
-      if (filtered.length === 0) {
-        list.innerHTML = '<p class="text-xs text-slate-400 py-4 text-center">ကိုက်ညီသော စာသားမတွေ့ပါ။</p>';
-        return;
-      }
-      list.innerHTML = filtered.map((t) => `
-        <div class="p-3.5 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition">
-          <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-semibold text-indigo-700">${escapeHtml(t.speaker)}</span>
-            <span class="text-[11px] font-mono text-slate-400">${escapeHtml(t.time)}</span>
-          </div>
-          <p class="text-sm text-slate-800 myanmar-text">${escapeHtml(t.text)}</p>
-        </div>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 5. RECORDING & WAVEFORM ENGINE (LONG-MEETING SAFE)
-    // =========================================================================
-    function drawWaveform(isLive) {
-      const canvas = $('waveformCanvas');
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width = canvas.clientWidth || 300;
-      const h = canvas.height = canvas.clientHeight || 56;
-      ctx.clearRect(0, 0, w, h);
-
-      if (!isLive || !state.analyser || state.isPaused) {
-        ctx.strokeStyle = '#334155';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, h / 2);
-        ctx.lineTo(w, h / 2);
-        ctx.stroke();
-        return;
-      }
-
-      const data = new Uint8Array(state.analyser.frequencyBinCount);
-      state.analyser.getByteFrequencyData(data);
-      const barCount = 36;
-      const barWidth = (w / barCount) * 0.65;
-      const gap = w / barCount;
-
-      for (let i = 0; i < barCount; i++) {
-        const val = data[i * 2] || 10;
-        const barH = Math.max(4, (val / 255) * (h - 10));
-        const x = i * gap + (gap - barWidth) / 2;
-        const y = (h - barH) / 2;
-        ctx.fillStyle = '#818cf8';
-        ctx.fillRect(x, y, barWidth, barH);
-      }
-
-      if (state.isRecording && !state.isPaused) {
-        state.animFrameId = requestAnimationFrame(() => drawWaveform(true));
-      }
-    }
-
-    async function startRecording() {
-      try {
-                const sourceMode = $('audioSourceSelect')?.value || 'mic';
-        let stream;
-        state.displayStream = null;
-        state.micStream = null;
-        state.mixCtx = null;
-
-        if (sourceMode === 'meeting_tab') {
-          if (!navigator.mediaDevices.getDisplayMedia) {
-            alert('Online Meeting / Webinar အသံဖမ်းခြင်းကို Desktop Chrome သို့မဟုတ် Edge မှာသာ သုံးနိုင်ပါသည်။');
-            return;
-          }
-          const displayStream = await navigator.mediaDevices.getDisplayMedia({
-            video: true,
-            audio: {
-              echoCancellation: false,
-              noiseSuppression: false,
-              autoGainControl: false
-            }
-          });
-          if (displayStream.getAudioTracks().length === 0) {
-            displayStream.getTracks().forEach((t) => t.stop());
-            alert('Audio မပါလာပါ — Share လုပ်တဲ့အခါ "Also share tab audio" (သို့မဟုတ် "Share audio") ကို အမှန်ခြစ်ပေးပါ။');
-            return;
-          }
-          state.displayStream = displayStream;
-
-          let micStream = null;
-          try {
-            micStream = await navigator.mediaDevices.getUserMedia({
-              audio: {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true,
-                channelCount: 1
-              }
-            });
-            state.micStream = micStream;
-          } catch (_) {
-            micStream = null;
-          }
-
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          const mixCtx = new AudioCtx();
-          const dest = mixCtx.createMediaStreamDestination();
-          mixCtx.createMediaStreamSource(displayStream).connect(dest);
-          if (micStream) {
-            mixCtx.createMediaStreamSource(micStream).connect(dest);
-          }
-          state.mixCtx = mixCtx;
-          stream = dest.stream;
-
-          displayStream.getVideoTracks().forEach((vt) => {
-            vt.onended = () => {
-              if (state.isRecording) stopRecording();
-            };
-          });
-        } else {
-          stream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: true,
-              noiseSuppression: true,
-              autoGainControl: true,
-              channelCount: 1
-            }
-          });
-        }
-        state.mediaStream = stream;
-        state.recordedChunks = [];
-        state.pendingStopPromises = [];
-        state.nextChunkNumber = 1;
-        state.uploadedFile = null;
-        state.elapsedSec = 0;
-        state.currentChunkSec = 0;
-        state.liveSpeechTranscript = [];
-        startLiveSpeechRecognition();
-        if (navigator.wakeLock && navigator.wakeLock.request) {
-          navigator.wakeLock.request('screen').then((wl) => { state.wakeLock = wl; }).catch(() => {});
-        }
-
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          state.audioContext = new AudioCtx();
-          const src = state.audioContext.createMediaStreamSource(stream);
-          state.analyser = state.audioContext.createAnalyser();
-          state.analyser.fftSize = 128;
-          src.connect(state.analyser);
-        }
-
-        startMediaRecorderChunk(stream);
-
-        state.isRecording = true;
-        state.isPaused = false;
-        updateRecorderUI();
-        drawWaveform(true);
-
-        clearInterval(state.timerInterval);
-        state.timerInterval = setInterval(() => {
-          if (!state.isRecording || state.isPaused) return;
-          state.elapsedSec += 1;
-          state.currentChunkSec += 1;
-          $('timerDisplay').textContent = formatTime(state.elapsedSec);
-
-          if (state.currentChunkSec >= state.chunkIntervalSec) {
-            rotateChunk();
-          }
-        }, 1000);
-
-        showToast('Recording started (Auto-chunking active)');
-      } catch (err) {
-        showToast('Microphone access unavailable. You can upload an audio file or test Demo.');
-      }
-    }
-
-    function startMediaRecorderChunk(stream) {
-      const preferredTypes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
-      const mimeType = preferredTypes.find((t) => typeof MediaRecorder.isTypeSupported === 'function' && MediaRecorder.isTypeSupported(t)) || '';
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 64000 })
-        : new MediaRecorder(stream);
-      let localParts = [];
-      const chunkStartElapsed = state.elapsedSec;
-      const chunkIndex = state.nextChunkNumber || (state.recordedChunks.length + 1);
-      state.nextChunkNumber = chunkIndex + 1;
-
-      recorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) localParts.push(e.data);
-      };
-
-      const stopPromise = new Promise((resolve) => {
-        recorder.onstop = async () => {
-          if (localParts.length > 0) {
-            const actualMime = recorder.mimeType || mimeType || 'audio/webm';
-            const ext = actualMime.includes('mp4') ? '.m4a' : (actualMime.includes('ogg') ? '.ogg' : '.webm');
-            const blob = new Blob(localParts, { type: actualMime });
-            const dur = Math.max(1, state.elapsedSec - chunkStartElapsed);
-            const chunkObj = {
-              id: `rec-${Date.now()}-${chunkIndex}`,
-              index: chunkIndex,
-              filename: `live_chunk_${String(chunkIndex).padStart(3, '0')}${ext}`,
-              durationSec: dur,
-              sizeKB: Math.max(1, Math.round(blob.size / 1024)),
-              status: 'Buffered in IndexedDB',
-              blob,
-              blobUrl: URL.createObjectURL(blob)
-            };
-            state.recordedChunks.push(chunkObj);
-            state.recordedChunks.sort((a, b) => a.index - b.index);
-            await saveChunkToDB({ id: chunkObj.id, index: chunkIndex, sizeKB: chunkObj.sizeKB, createdAt: Date.now() });
-            $('chunkBadge').textContent = `Chunk #${state.recordedChunks.length}`;
-            $('processBtn').disabled = false;
-          }
-          localParts = [];
-          resolve();
-        };
-      });
-
-      if (!Array.isArray(state.pendingStopPromises)) state.pendingStopPromises = [];
-      state.pendingStopPromises.push(stopPromise);
-      state.recorderStopPromise = stopPromise;
-
-      recorder.start(1000);
-      state.mediaRecorder = recorder;
-    }
-
-    function rotateChunk() {
-      if (!state.mediaRecorder || !state.mediaStream) return;
-      const oldRecorder = state.mediaRecorder;
-      const savedIdx = state.nextChunkNumber - 1;
-      try { oldRecorder.requestData(); } catch (e) {}
-      oldRecorder.stop();
-      state.currentChunkSec = 0;
-      startMediaRecorderChunk(state.mediaStream);
-      showToast(`Saved Chunk #${savedIdx} safely`);
-    }
-
-    function togglePause() {
-      if (!state.isRecording || !state.mediaRecorder) return;
-      if (state.isPaused) {
-        state.mediaRecorder.resume();
-        state.isPaused = false;
-        drawWaveform(true);
-      } else {
-        state.mediaRecorder.pause();
-        state.isPaused = true;
-      }
-      updateRecorderUI();
-    }
-
-    async function stopRecording() {
-      if (!state.isRecording) return;
-      state.isRecording = false;
-      state.isPaused = false;
-      clearInterval(state.timerInterval);
-      cancelAnimationFrame(state.animFrameId);
-
-      if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') {
-        try { state.mediaRecorder.requestData(); } catch (e) {}
-        state.mediaRecorder.stop();
-      }
-      if (Array.isArray(state.pendingStopPromises) && state.pendingStopPromises.length > 0) {
-        await Promise.all(state.pendingStopPromises);
-        state.pendingStopPromises = [];
-      } else if (state.recorderStopPromise) {
-        await state.recorderStopPromise;
-      }
-      state.recordedChunks.sort((a, b) => a.index - b.index);
-      if (state.mediaStream) {
-        state.mediaStream.getTracks().forEach((t) => t.stop());
-      }
-      if (state.audioContext) {
-        state.audioContext.close().catch(() => {});
-      }
-            if (state.displayStream) {
-        state.displayStream.getTracks().forEach((t) => t.stop());
-        state.displayStream = null;
-      }
-      if (state.micStream) {
-        state.micStream.getTracks().forEach((t) => t.stop());
-        state.micStream = null;
-      }
-      if (state.mixCtx) {
-        state.mixCtx.close().catch(() => {});
-        state.mixCtx = null;
-      }
-      stopLiveSpeechRecognition();
-      if (state.wakeLock) {
-        state.wakeLock.release().catch(() => {});
-        state.wakeLock = null;
-      }
-
-      updateRecorderUI();
-      drawWaveform(false);
-      $('processBtn').disabled = state.recordedChunks.length === 0;
-      showToast('Recording stopped. All audio chunks saved!');
-    }
-
-    function updateRecorderUI() {
-      const recBtn = $('recordBtn');
-      const pauseBtn = $('pauseBtn');
-      const stopBtn = $('stopBtn');
-      const dot = $('recDot');
-      const label = $('recStateLabel');
-
-      if (state.isRecording) {
-        recBtn.disabled = true;
-        recBtn.classList.add('opacity-50');
-        pauseBtn.disabled = false;
-        stopBtn.disabled = false;
-        pauseBtn.textContent = state.isPaused ? 'Resume' : 'Pause';
-        dot.className = state.isPaused ? 'w-2.5 h-2.5 rounded-full bg-amber-400' : 'w-2.5 h-2.5 rounded-full bg-rose-500 pulse-ring';
-        label.textContent = state.isPaused ? 'Paused' : 'Recording...';
-        label.className = state.isPaused
-          ? 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700'
-          : 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-100 text-rose-700';
-      } else {
-        recBtn.disabled = false;
-        recBtn.classList.remove('opacity-50');
-        pauseBtn.disabled = true;
-        stopBtn.disabled = true;
-        pauseBtn.textContent = 'Pause';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500';
-        label.textContent = 'Ready';
-        label.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-slate-100 text-slate-600';
-      }
-    }
-
-    // =========================================================================
-    // 6. AI PROCESSING (GEMINI LIVE API + BROWSER SPEECH/LOCAL FALLBACK)
-    // =========================================================================
-    function startLiveSpeechRecognition() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        state.liveSpeechUnsupported = true;
-        return;
-      }
-      state.liveSpeechUnsupported = false;
-      state.pendingInterimText = '';
-      try {
-        const rec = new SpeechRec();
-        const langVal = $('langSelect').value;
-        rec.lang = langVal === 'en' ? 'en-US' : 'my-MM';
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.onresult = (event) => {
-          let interim = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const txt = event.results[i][0]?.transcript?.trim();
-            if (!txt) continue;
-            if (event.results[i].isFinal) {
-              state.liveSpeechTranscript.push({
-                time: formatTime(state.elapsedSec),
-                speaker: 'Speaker 1',
-                text: txt
-              });
-              state.pendingInterimText = '';
-            } else {
-              interim += (interim ? ' ' : '') + txt;
-            }
-          }
-          if (interim) state.pendingInterimText = interim;
-        };
-        rec.onerror = () => { state.liveSpeechUnsupported = true; };
-        rec.onend = () => {
-          if (state.isRecording && !state.isPaused && state.speechRecognition === rec) {
-            try { rec.start(); } catch (e) {}
-          }
-        };
-        rec.start();
-        state.speechRecognition = rec;
-      } catch (e) {
-        state.liveSpeechUnsupported = true;
-      }
-    }
-
-    function stopLiveSpeechRecognition() {
-      if (state.pendingInterimText) {
-        state.liveSpeechTranscript.push({
-          time: formatTime(state.elapsedSec),
-          speaker: 'Speaker 1',
-          text: state.pendingInterimText
-        });
-        state.pendingInterimText = '';
-      }
-      if (state.speechRecognition) {
-        const rec = state.speechRecognition;
-        state.speechRecognition = null;
-        try { rec.stop(); } catch (e) {}
-      }
-    }
-
-    function localSummarizeTranscript(transcript, mode) {
-      const texts = transcript.map((t) => t.text).filter(Boolean);
-      const summary = texts.slice(0, 3).join(' ') || 'Transcript မှ အကျဉ်းချုပ် ထုတ်ယူထားပါသည်။';
-      const discussions = texts.slice(0, 6);
-      const decisions = mode === 'meeting'
-        ? texts.filter((t) => /ဆုံးဖြတ်|အတည်ပြု|သဘောတူ|approve|decided|agree|confirm/i.test(t)).slice(0, 4)
-        : [];
-      const actionItems = mode === 'meeting'
-        ? texts.filter((t) => /လုပ်ရန်|အပြီး|deadline|next week|tomorrow|friday|monday|tuesday|wednesday|thursday|team|တာဝန်/i.test(t))
-            .slice(0, 5)
-            .map((t) => ({ owner: 'Assigned Team', task: t, deadline: 'TBD' }))
-        : [];
-      return {
-        summary,
-        discussions: discussions.length > 0 ? discussions : texts,
-        decisions,
-        actionItems
-      };
-    }
-    function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(String(reader.result).split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    function showErrorBanner(msg) {
-      $('errorBannerMsg').textContent = msg;
-      $('errorBanner').classList.remove('hidden');
-    }
-    function hideErrorBanner() {
-      $('errorBanner').classList.add('hidden');
-    }
-
-    function parseJsonSafe(rawText) {
-      const cleaned = String(rawText || '').replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
-      try {
-        return JSON.parse(cleaned);
-      } catch (e) {
-        const firstBrace = cleaned.indexOf('{');
-        const lastBrace = cleaned.lastIndexOf('}');
-        if (firstBrace !== -1 && lastBrace > firstBrace) {
-          try {
-            return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
-          } catch (e2) {}
-        }
-        // Salvage truncated segment objects if a long transcript hit token limits
-        const salvaged = [];
-        const segRegex = /\{\s*"time"\s*:\s*"([^"]*)"\s*,\s*"speaker"\s*:\s*"([^"]*)"\s*,\s*"text"\s*:\s*"((?:[^"\\]|\\.)*)"\s*\}/g;
-        let m;
-        while ((m = segRegex.exec(cleaned)) !== null) {
-          salvaged.push({
-            time: m[1],
-            speaker: m[2],
-            text: m[3].replace(/\\"/g, '"').replace(/\\n/g, ' ')
-          });
-        }
-        if (salvaged.length > 0) return { segments: salvaged };
-        // Final fallback: return raw text as a single segment so nothing is lost
-        if (cleaned.length > 0) {
-          return { segments: [{ time: '00:00:00', speaker: 'Transcript', text: cleaned }] };
-        }
-        throw e;
-      }
-    }
-
-    function parseTimestampToSec(ts) {
-      const parts = String(ts || '00:00:00').split(':').map((n) => parseInt(n, 10) || 0);
-      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
-      if (parts.length === 2) return parts[0] * 60 + parts[1];
-      return parts[0] || 0;
-    }
-
-    async function discoverFlashModel(apiKey) {
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const list = (data.models || []).filter((m) =>
-          (m.supportedGenerationMethods || []).includes('generateContent') &&
-          /flash/i.test(m.name || '')
-        );
-        if (list.length > 0) {
-          return list[list.length - 1].name.replace(/^models\//, '');
-        }
-      } catch (e) {}
-      return null;
-    }
-
-    async function callGeminiRaw(parts, { temperature = 0.1, jsonMode = true, keyOverride = '' } = {}) {
-      const apiKey = keyOverride || state.apiKey;
-      const genConfig = {
-        temperature,
-        maxOutputTokens: 65536
-      };
-      if (jsonMode) {
-        genConfig.responseMimeType = 'application/json';
-      }
-      const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
-      const discovered = await discoverFlashModel(apiKey).catch(() => null);
-      if (discovered && !models.includes(discovered)) models.unshift(discovered);
-      let lastErr = null;
-      for (const model of models) {
-        try {
-          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts }],
-              generationConfig: genConfig
-            })
-          });
-          if (!resp.ok) {
-            let errDetail = `API Error ${resp.status}`;
-            try {
-              const errJson = await resp.json();
-              if (errJson?.error?.message) errDetail = `${resp.status}: ${errJson.error.message}`;
-            } catch (e) {}
-            if (resp.status === 429 || resp.status === 503) {
-              await new Promise((r) => setTimeout(r, 2000));
-              const retryResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ contents: [{ parts }], generationConfig: genConfig })
-              });
-              if (retryResp.ok) {
-                const rJson = await retryResp.json();
-                const rParts = rJson?.candidates?.[0]?.content?.parts || [];
-                const rText = rParts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('').trim();
-                if (rText) return rText;
-              }
-            }
-            if ((resp.status === 404 || resp.status === 400) && model !== models[models.length - 1]) {
-              lastErr = new Error(errDetail);
-              continue;
-            }
-            throw new Error(errDetail);
-          }
-          const json = await resp.json();
-          const candidateParts = json?.candidates?.[0]?.content?.parts || [];
-          const rawText = candidateParts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('').trim();
-          if (!rawText) {
-            const blockReason = json?.candidates?.[0]?.finishReason || json?.promptFeedback?.blockReason;
-            throw new Error(blockReason ? `Empty AI response (${blockReason})` : 'Empty AI response');
-          }
-          return rawText;
-        } catch (err) {
-          lastErr = err;
-          if (model === models[models.length - 1]) throw err;
-        }
-      }
-      throw lastErr || new Error('Gemini request failed');
-    }
-
-    async function callGemini(parts, temperature = 0.1) {
-      const rawText = await callGeminiRaw(parts, { temperature, jsonMode: true });
-      return parseJsonSafe(rawText);
-    }
-
-    function parseTranscriptLines(rawText, offsetSec = 0) {
-      const lines = String(rawText || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const result = [];
-      const withSpeakerRegex = /^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*([^:\[\]]{1,40}):\s*(.+)$/;
-      const timeOnlyRegex = /^\[(\d{1,2}:\d{2}(?::\d{2})?)\]\s*(.+)$/;
-      const recentTexts = new Set();
-
-      for (const line of lines) {
-        if (line.startsWith('```')) continue;
-        let timeStr = formatTime(offsetSec);
-        let speaker = 'Speaker';
-        let text = line;
-
-        const m1 = line.match(withSpeakerRegex);
-        const m2 = !m1 ? line.match(timeOnlyRegex) : null;
-        if (m1) {
-          timeStr = formatTime(offsetSec + parseTimestampToSec(m1[1]));
-          speaker = m1[2].trim();
-          text = m1[3].trim();
-        } else if (m2) {
-          timeStr = formatTime(offsetSec + parseTimestampToSec(m2[1]));
-          text = m2[2].trim();
-        }
-
-        // Guard against autoregressive repetition loops
-        if (text.length > 15 && recentTexts.has(text)) continue;
-        recentTexts.add(text);
-        if (recentTexts.size > 40) {
-          const first = recentTexts.values().next().value;
-          recentTexts.delete(first);
-        }
-        result.push({ time: timeStr, speaker, text });
-      }
-      return result;
-    }
-
-    function switchTab(target) {
-      state.activeTab = target;
-      document.querySelectorAll('.tab-btn').forEach((b) => {
-        const active = b.dataset.tab === target;
-        b.className = active
-          ? 'tab-btn py-3 text-xs sm:text-sm font-semibold border-b-2 border-indigo-600 text-indigo-600 whitespace-nowrap'
-          : 'tab-btn py-3 text-xs sm:text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap';
-      });
-      document.querySelectorAll('.tab-panel').forEach((p) => {
-        p.classList.toggle('hidden', p.id !== `tab-${target}`);
-      });
-    }
-
-    function resolveAudioMime(blob, filename = '') {
-      const ext = (filename.split('.').pop() || '').toLowerCase();
-      const extMap = {
-        mp3: 'audio/mpeg',
-        mpeg: 'audio/mpeg',
-        wav: 'audio/wav',
-        m4a: 'audio/mp4',
-        mp4: 'audio/mp4',
-        aac: 'audio/aac',
-        ogg: 'audio/ogg',
-        oga: 'audio/ogg',
-        opus: 'audio/ogg',
-        flac: 'audio/flac',
-        webm: 'audio/webm'
-      };
-      if (ext && extMap[ext]) return extMap[ext];
-      const raw = (blob?.type || '').split(';')[0].trim().toLowerCase();
-      if (raw === 'audio/x-m4a' || raw === 'video/mp4') return 'audio/mp4';
-      if (raw === 'audio/x-wav') return 'audio/wav';
-      if (raw === 'audio/mpeg') return 'audio/mp3';
-      if (raw && raw.startsWith('audio/')) return raw;
-      return 'audio/webm';
-    }
-
-    async function uploadToGeminiFiles(blob, mime, displayName) {
-      const boundary = '-------ScribeMMBoundary' + Date.now();
-      const metadata = JSON.stringify({ file: { display_name: displayName || 'audio-upload' } });
-      const head = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`;
-      const tail = `\r\n--${boundary}--`;
-      const multipartBody = new Blob([head, blob, tail], { type: `multipart/related; boundary=${boundary}` });
-
-      const uploadResp = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?uploadType=multipart&key=${encodeURIComponent(state.apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-        body: multipartBody
-      });
-      if (!uploadResp.ok) {
-        let msg = `File upload failed (${uploadResp.status})`;
-        try {
-          const ej = await uploadResp.json();
-          if (ej?.error?.message) msg = `${uploadResp.status}: ${ej.error.message}`;
-        } catch (e) {}
-        throw new Error(msg);
-      }
-      const fileJson = await uploadResp.json();
-      const fileObj = fileJson.file || fileJson;
-      if (!fileObj?.uri) throw new Error('Missing uploaded file URI');
-
-      let current = fileObj;
-      for (let tries = 0; tries < 20 && current.state === 'PROCESSING'; tries++) {
-        await new Promise((r) => setTimeout(r, 1500));
-        const checkResp = await fetch(`https://generativelanguage.googleapis.com/v1beta/${current.name}?key=${encodeURIComponent(state.apiKey)}`);
-        if (checkResp.ok) current = await checkResp.json();
-      }
-      if (current.state === 'FAILED') throw new Error('Gemini failed to process audio file');
-      return current.uri;
-    }
-
-    function encodeWav16kMono(float32Samples, sampleRate = 16000) {
-      const len = float32Samples.length;
-      const buffer = new ArrayBuffer(44 + len * 2);
-      const view = new DataView(buffer);
-      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
-      writeStr(0, 'RIFF');
-      view.setUint32(4, 36 + len * 2, true);
-      writeStr(8, 'WAVE');
-      writeStr(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeStr(36, 'data');
-      view.setUint32(40, len * 2, true);
-      let offset = 44;
-      for (let i = 0; i < len; i++, offset += 2) {
-        const s = Math.max(-1, Math.min(1, float32Samples[i]));
-        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
-      }
-      return new Blob([buffer], { type: 'audio/wav' });
-    }
-
-    async function splitUploadedFileToChunks(file, chunkSec = 600) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      if (!AudioCtx || !OfflineCtx) return null;
-      try {
-        const arrayBuf = await file.arrayBuffer();
-        const tmpCtx = new AudioCtx();
-        const decoded = await tmpCtx.decodeAudioData(arrayBuf);
-        await tmpCtx.close().catch(() => {});
-
-        const targetRate = 16000;
-        const totalSamples = Math.ceil(decoded.duration * targetRate);
-        const offline = new OfflineCtx(1, totalSamples, targetRate);
-        const srcNode = offline.createBufferSource();
-        srcNode.buffer = decoded;
-        srcNode.connect(offline.destination);
-        srcNode.start(0);
-        const rendered = await offline.startRendering();
-        const mono = rendered.getChannelData(0);
-
-        const samplesPerChunk = chunkSec * targetRate;
-        const chunks = [];
-        for (let start = 0, idx = 1; start < mono.length; start += samplesPerChunk, idx++) {
-          const slice = mono.subarray(start, Math.min(start + samplesPerChunk, mono.length));
-          const wavBlob = encodeWav16kMono(slice, targetRate);
-          const dur = Math.max(1, Math.round(slice.length / targetRate));
-          chunks.push({
-            id: `up-chunk-${idx}`,
-            index: idx,
-            durationSec: dur,
-            sizeKB: Math.max(1, Math.round(wavBlob.size / 1024)),
-            status: 'Split (10m WAV)',
-            blob: wavBlob,
-            blobUrl: URL.createObjectURL(wavBlob),
-            filename: `${file.name}_part${idx}.wav`
-          });
-        }
-        return chunks;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    // STEP 1: Transcribe full verbatim text first and display in Transcript tab
-    async function transcribeAudioOnly() {
-      const mode = $('modeSelect').value;
-      const language = $('langSelect').value;
-      let chunksToProcess = state.uploadedFile
-        ? [{
-            id: 'up-1',
-            index: 1,
-            durationSec: state.uploadedDurationSec || 120,
-            sizeKB: Math.max(1, Math.round(state.uploadedFile.size / 1024)),
-            status: 'Imported File',
-            blob: state.uploadedFile,
-            blobUrl: state.uploadedBlobUrl || URL.createObjectURL(state.uploadedFile),
-            filename: state.uploadedFile.name
-          }]
-        : state.recordedChunks;
-
-      if (chunksToProcess.length === 0) {
-        showToast('Please record or import an audio file first.');
-        return;
-      }
-
-      hideErrorBanner();
-      const banner = $('processingBanner');
-      banner.classList.remove('hidden');
-      $('processingTitle').textContent = 'Preparing audio upload...';
-      $('processingDetail').textContent = 'Please keep this tab open while uploading';
-      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      await new Promise((r) => requestAnimationFrame(r));
-      $('processBtn').disabled = true;
-      $('summarizeBtn').disabled = true;
-
-      try {
-        let allTranscript = [];
-        const fileName = state.uploadedFile ? state.uploadedFile.name : 'New Voice Recording';
-
-        if (!state.backendUrl && state.apiKey && state.uploadedFile && (state.uploadedDurationSec > 720 || state.uploadedFile.size > 12 * 1024 * 1024)) {
-          $('processingTitle').textContent = 'Audio ဖိုင်ရှည်ကို ၁၀ မိနစ်စီ အပိုင်းခွဲနေပါသည်...';
-          $('processingDetail').textContent = 'စကားလုံးများ ထပ်မံကျန်/ထပ်ခြင်း မရှိစေရန် 10-min chunks ခွဲနေပါသည်';
-          const splitChunks = await splitUploadedFileToChunks(state.uploadedFile, 600);
-          if (splitChunks && splitChunks.length > 1) {
-            chunksToProcess = splitChunks;
-          }
-        }
-
-        if (state.backendUrl) {
-          const base = state.backendUrl.replace(/\/+$/, '');
-          const form = new FormData();
-          let totalBytes = 0;
-          if (state.uploadedFile) {
-            totalBytes = state.uploadedFile.size;
-            form.append('file', state.uploadedFile, state.uploadedFile.name);
-          } else {
-            const ordered = [...chunksToProcess].sort((a, b) => (a.index || 0) - (b.index || 0));
-            for (let ci = 0; ci < ordered.length; ci++) {
-              const c = ordered[ci];
-              totalBytes += c.blob.size;
-              const cname = c.filename || `live_chunk_${String(ci + 1).padStart(3, '0')}.webm`;
-              form.append('files', c.blob, cname);
-            }
-          }
-          form.append('mode', mode);
-          form.append('language', language);
-
-          $('processingTitle').textContent = 'FastAPI Server သို့ Audio ပို့နေပါသည်...';
-          $('processingDetail').textContent = `Uploading ${(totalBytes / (1024 * 1024)).toFixed(2)} MB (${state.uploadedFile ? '1 file' : chunksToProcess.length + ' chunks'}) to ${base}`;
-
-          const postResp = await fetch(`${base}/api/jobs`, {
-            method: 'POST',
-            headers: getBackendHeaders(),
-            body: form
-          });
-          if (postResp.status === 401) throw new Error('Backend Passcode မှားနေပါသည် (သို့) API & Settings တွင် Passcode ထည့်သွင်းပါ။');
-          if (!postResp.ok) {
-            const errJson = await postResp.json().catch(() => ({}));
-            throw new Error(errJson.detail || `Backend upload failed (${postResp.status})`);
-          }
-          const { job_id } = await postResp.json();
-
-          let jobData = null;
-          let consecutivePollErrors = 0;
-          const MAX_POLL_RETRIES = 6;
-          while (true) {
-            await new Promise((r) => setTimeout(r, 2500));
-            let pollResp;
-            try {
-              pollResp = await fetch(`${base}/api/jobs/${encodeURIComponent(job_id)}`, {
-                headers: getBackendHeaders()
-              });
-            } catch (netErr) {
-              consecutivePollErrors++;
-              if (consecutivePollErrors > MAX_POLL_RETRIES) {
-                throw new Error('အင်တာနက်လိုင်း ပြတ်တောက်နေပါသည်။ လိုင်းပြန်ကောင်းလျှင် ထပ်စမ်းပါ။');
-              }
-              $('processingDetail').textContent = `အင်တာနက်လိုင်း ပြန်ချိတ်နေပါသည် (${consecutivePollErrors}/${MAX_POLL_RETRIES})...`;
-              await new Promise((r) => setTimeout(r, 1500 * consecutivePollErrors));
-              continue;
-            }
-            if (pollResp.status === 401) throw new Error('Backend Passcode မှားနေပါသည်။');
-            if (pollResp.status >= 500 || pollResp.status === 429) {
-              consecutivePollErrors++;
-              if (consecutivePollErrors > MAX_POLL_RETRIES) {
-                throw new Error(`Server ယာယီအလုပ်ရှုပ်နေပါသည် (${pollResp.status})။ ခဏနေမှ ထပ်စမ်းပါ။`);
-              }
-              $('processingDetail').textContent = `Server ပြန်ချိတ်နေပါသည် (${consecutivePollErrors}/${MAX_POLL_RETRIES})...`;
-              await new Promise((r) => setTimeout(r, 1500 * consecutivePollErrors));
-              continue;
-            }
-            if (!pollResp.ok) throw new Error(`Job poll failed (${pollResp.status})`);
-            consecutivePollErrors = 0;
-            jobData = await pollResp.json();
-
-            if (jobData.stage === 'failed') {
-              throw new Error(jobData.error || 'Backend job failed');
-            }
-            if (jobData.stage === 'splitting') {
-              $('processingTitle').textContent = 'FFmpeg ဖြင့် Audio ကို ၁၀ မိနစ်စီ ခွဲနေပါသည်...';
-              $('processingDetail').textContent = `Duration: ${formatTime(jobData.duration_sec || 0)}`;
-            } else if (jobData.stage === 'transcribing') {
-              $('processingTitle').textContent = `Server Transcribing (${jobData.completed_chunks}/${jobData.total_chunks || '?'})...`;
-              $('processingDetail').textContent = 'မြန်မာ-အင်္ဂလိပ် စာသားအပြည့်အစုံ ထုတ်ယူနေပါသည်';
-            } else if (jobData.stage === 'summarizing') {
-              $('processingTitle').textContent = 'Transcript ပြီးပါပြီ — Summary & Meeting Note ထုတ်နေပါသည်...';
-              $('processingDetail').textContent = `${(jobData.transcript || []).length} segments processed`;
-            } else if (jobData.stage === 'completed') {
-              break;
-            }
-          }
-
-          allTranscript = jobData.transcript || [];
-          const doneSession = {
-            id: `session-${Date.now()}`,
-            title: jobData.title || fileName,
-            mode,
-            language,
-            createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            durationSec: jobData.duration_sec || chunksToProcess.reduce((acc, c) => acc + c.durationSec, 0),
-            chunks: chunksToProcess.map((c) => ({ ...c, status: 'Server Processed' })),
-            transcript: allTranscript,
-            output: jobData.output || { summary: '', discussions: [], decisions: [], actionItems: [] }
-          };
-          $('transcriptSearchInput').value = '';
-          state.sessions.unshift(doneSession);
-          state.activeSessionId = doneSession.id;
-          saveSessionsToHistory();
-          renderSessionsList();
-          renderActiveSession();
-          switchTab('output');
-          showToast('Server မှ Full Transcript နှင့် Summary ထုတ်ပြီးပါပြီ');
-          return;
-        } else if (state.apiKey) {
-          let cumulativeOffsetSec = 0;
-
-          for (let i = 0; i < chunksToProcess.length; i++) {
-            const chunk = chunksToProcess[i];
-            const mime = resolveAudioMime(chunk.blob, chunk.filename || '');
-            $('processingTitle').textContent = `Step 1: Audio (${i + 1}/${chunksToProcess.length}) ကို စာသားအပြည့်အစုံ Transcribe လုပ်နေပါသည်...`;
-            $('processingDetail').textContent = `Format: ${mime} • Size: ${chunk.sizeKB} KB`;
-
-            let audioPart;
-            if (chunk.blob.size > 15 * 1024 * 1024) {
-              $('processingDetail').textContent = `Large file (${(chunk.blob.size / (1024 * 1024)).toFixed(1)} MB) uploading to Gemini Files API...`;
-              const fileUri = await uploadToGeminiFiles(chunk.blob, mime, chunk.filename || `chunk-${i + 1}`);
-              audioPart = { fileData: { mimeType: mime, fileUri } };
-            } else {
-              const b64 = await blobToBase64(chunk.blob);
-              audioPart = { inlineData: { mimeType: mime, data: b64 } };
-            }
-
-            const prevContext = allTranscript.slice(-4).map((t) => `${t.speaker}: ${t.text}`).join('\n');
-            const transcribePrompt = `You are an elite Myanmar and English corporate speech-to-text transcriber.
-Listen carefully to this audio segment (duration ~${formatTime(chunk.durationSec || 600)}) and transcribe EVERY spoken utterance verbatim from the very first second to the very last second.
-CRITICAL QUALITY RULES:
-1. COMPLETENESS: Do NOT summarize, skip quiet remarks, omit transitions, or stop early.
-2. CONTEXTUAL ACCURACY (${language}): Myanmar + English code-switching is common. Use surrounding context to resolve soft/fast speech and Myanmar-accented English correctly (never output phonetic nonsense). Preserve corporate, finance, audit, accounting, and business English terms, acronyms, numbers, amounts, percentages, and dates accurately in English (e.g., CFO, Audit, Internal Control, Risk Management, Suspense Account, Key Control, Fixed Asset, SOP, Inventory Variance, Transfer Form, Cash Back, Performance Management, Workshop, Budget, Forecast, Cash Flow, Reconciliation, KPI, Deadline).
-3. CLEAN BURMESE SCRIPT: Write natural, properly joined Myanmar words without artificial spaces between every syllable.
-4. SPEAKERS & TIMESTAMPS: Distinguish speakers consistently (Speaker 1, Speaker 2, etc.), never repeat or loop earlier lines, and do NOT invent timestamps beyond the duration of this segment.
-5. Format each utterance on its own line as:
-[00:00:05] Speaker 1: Exact verbatim spoken words
-${prevContext ? `Previous segment ended with:\n${prevContext}` : ''}`;
-
-            const rawTranscriptText = await callGeminiRaw([{ text: transcribePrompt }, audioPart], { temperature: 0.1, jsonMode: false });
-            const parsedLines = parseTranscriptLines(rawTranscriptText, cumulativeOffsetSec);
-            if (parsedLines.length === 0) {
-              throw new Error('AI could not detect speech in this audio file.');
-            }
-            allTranscript.push(...parsedLines);
-            cumulativeOffsetSec += chunk.durationSec || 0;
-          }
-        } else if (state.liveSpeechTranscript.length > 0) {
-          $('processingTitle').textContent = 'Step 1 (Browser Speech): Live Recording Transcript စုစည်းနေပါသည်...';
-          $('processingDetail').textContent = 'Web Speech API မှ ဖမ်းယူထားသော စာသားများကို ထုတ်ပေးနေပါသည်';
-          allTranscript = [...state.liveSpeechTranscript];
-        } else if (!state.uploadedFile) {
-          throw new Error('အသံဖိုင် (Audio) ကို ဖမ်းယူပြီးပါပြီ။ သို့သော် လက်ရှိ Browser တွင် Offline Speech-to-Text မရရှိသဖြင့် ဖမ်းထားသော အသံဖိုင်ကို မြန်မာ-အင်္ဂလိပ် စာသားပြောင်းရန် API & Settings တွင် Gemini API Key (သို့) Online ထည့်သွင်းရန် လိုအပ်ပါသည်။');
-        } else {
-          throw new Error('Import လုပ်ထားသော Audio ဖိုင်ကို Transcribe လုပ်ရန် API & Settings တွင် Gemini API Key (သို့) Online ထည့်သွင်းပေးရန် လိုအပ်ပါသည်။');
-        }
-
-        const newSession = {
-          id: `session-${Date.now()}`,
-          title: fileName,
-          mode,
-          language,
-          createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          durationSec: chunksToProcess.reduce((acc, c) => acc + c.durationSec, 0),
-          chunks: chunksToProcess.map((c) => ({ ...c, status: 'Transcribed' })),
-          transcript: allTranscript,
-          output: {
-            summary: 'Transcript အပြည့်အစုံ ထုတ်ပြီးပါပြီ။ "2. Generate Summary & Note" ခလုတ်ကို နှိပ်၍ မြန်မာအနှစ်ချုပ်နှင့် Meeting Note ထုတ်ယူပါ။',
-            discussions: [],
-            decisions: [],
-            actionItems: []
-          }
-        };
-
-        $('transcriptSearchInput').value = '';
-        state.sessions.unshift(newSession);
-        state.activeSessionId = newSession.id;
-        saveSessionsToHistory();
-        renderSessionsList();
-        renderActiveSession();
-        switchTab('transcript');
-        showToast('Step 1 ပြီးပါပြီ — Transcript အပြည့်အစုံကို စစ်ဆေးနိုင်ပါပြီ');
-      } catch (err) {
-        showErrorBanner(err.message); showToast(`Transcribe Error: ${err.message}`);
-      } finally {
-        banner.classList.add('hidden');
-        $('processBtn').disabled = false;
-        $('summarizeBtn').disabled = false;
-      }
-    }
-
-    // STEP 2: Generate Summary & Meeting Note from the active session's full transcript
-    async function generateSummaryFromTranscript() {
-      const session = state.sessions.find((s) => s.id === state.activeSessionId);
-      if (!session || !session.transcript || session.transcript.length === 0) {
-        showToast('Transcript မရှိသေးပါ။ Step 1: Transcribe Audio First ကို အရင်လုပ်ပါ။');
-        return;
-      }
-
-      const mode = $('modeSelect').value;
-      session.mode = mode;
-
-      const banner = $('processingBanner');
-      banner.classList.remove('hidden');
-      $('summarizeBtn').disabled = true;
-
-      try {
-        if (state.backendUrl) {
-          const base = state.backendUrl.replace(/\/+$/, '');
-          $('processingTitle').textContent = 'FastAPI Server ဖြင့် Summary & Note ထုတ်နေပါသည်...';
-          $('processingDetail').textContent = `Re-summarizing ${session.transcript.length} segments in ${mode} mode`;
-          const resp = await fetch(`${base}/api/summarize`, {
-            method: 'POST',
-            headers: getBackendHeaders({ 'Content-Type': 'application/json' }),
-            body: JSON.stringify({ transcript: session.transcript, mode, title: session.title })
-          });
-          if (resp.status === 401) throw new Error('Backend Passcode မှားနေပါသည် (သို့) API & Settings တွင် Passcode ထည့်သွင်းပါ။');
-          if (!resp.ok) {
-            const errJson = await resp.json().catch(() => ({}));
-            throw new Error(errJson.detail || `Backend summarize failed (${resp.status})`);
-          }
-          const sumRes = await resp.json();
-          if (sumRes?.title) session.title = sumRes.title;
-          session.output = sumRes?.output || session.output;
-        } else if (state.apiKey) {
-          $('processingTitle').textContent = 'Step 2: Full Transcript မှ Key Points နှင့် မြန်မာမှတ်တမ်း ထုတ်နေပါသည်...';
-          $('processingDetail').textContent = `စုစုပေါင်း စာပိုဒ် ${session.transcript.length} ခုကို ခွဲခြမ်းစိတ်ဖြာနေပါသည်`;
-
-          const fullTranscriptText = session.transcript.map((t) => `[${t.time}] ${t.speaker}: ${t.text}`).join('\n');
-          const segCount = session.transcript.length;
-          const lastTime = session.transcript[segCount - 1]?.time || '00:00:00';
-          const depthGuide = segCount >= 120
-            ? 'This is a LONG, detailed meeting. Write a rich, comprehensive 3–4 paragraph Executive Summary covering context/purpose, all major themes, critical numbers/risks/issues, key agreements, and immediate priorities. Extract 12–25+ highly specific discussion bullets.'
-            : (segCount >= 40
-              ? 'This is a MEDIUM-length meeting. Write a thorough 2–3 paragraph Executive Summary covering purpose, main findings/themes, figures, and outcomes. Extract 8–15 specific discussion bullets.'
-              : 'This is a SHORT meeting. Write a thorough 1–2 paragraph Executive Summary capturing every key point without losing detail. Extract every concrete point discussed.');
-          const summarizePrompt = `You are a Chief-of-Staff level Myanmar executive advisor. Analyze the ENTIRE bilingual transcript below (approx. duration ${lastTime}, ${segCount} utterances) and produce an executive-grade, comprehensive, hyper-specific Myanmar ${mode === 'meeting' ? 'Meeting Note' : 'Summary'}.
-
-LENGTH & COVERAGE TARGET:
-${depthGuide}
-
-STRICT QUALITY RULES:
-1. NATURAL MYANMAR + PRECISE ENGLISH TERMS: Write smooth, grammatical, executive Myanmar prose with properly joined Burmese words (no syllable-by-syllable spaces). Keep standard English corporate/finance/audit terms intact (e.g., CFO, Audit, Internal Control, Risk Management, Performance Management = လုပ်ငန်းစွမ်းဆောင်ရည် စီမံခန့်ခွဲမှု, NOT ဖျော်ဖြေမှု).
-2. NO GENERIC SUMMARY: Do NOT write vague 2-sentence summaries. Synthesize the entire arc of the meeting from start to finish—why it happened, every major topic debated, exact figures/amounts/percentages/dates, root causes/blockers, major conclusions, and immediate next steps.
-3. HYPER-SPECIFIC "discussions": FORBIDDEN to write generic bullets like "ဘတ်ဂျက်ကိစ္စ ဆွေးနွေးခဲ့သည်" or "လုပ်ငန်းစဉ်များ သုံးသပ်ခဲ့သည်". Every bullet MUST start with "[Topic Name] ..." and include WHO raised/argued what, EXACT figures/names/systems/documents/timelines, root cause/risk, and conclusion/open question—covering beginning, middle, and end of the transcript.
-4. ${mode === 'meeting' ? 'SPECIFIC "decisions" & "actionItems":\n   - "decisions": Clear approvals, rejections, policy/rule changes, and agreements with exact scope/numbers/conditions.\n   - "actionItems": Every actionable next step. "owner" = exact person/team/role named (or "To Confirm"). "task" = concrete, executable deliverable/check/report (NEVER generic phrases like "ဆက်လက်ဆောင်ရွက်ရန်"). "deadline" = exact date/day/timeframe mentioned (or "TBD").' : 'Set "decisions" and "actionItems" to empty arrays [].'}
-5. FACTUAL DISCIPLINE: Never invent names, numbers, or deadlines not grounded in the transcript.
-
-Full Transcript:
-${fullTranscriptText}
-
-Return valid JSON ONLY:
-{
-  "title": "Specific descriptive meeting title",
-  "output": {
-    "summary": "Comprehensive multi-paragraph Myanmar executive summary covering the whole meeting",
-    "discussions": ["[Topic 1] Detailed specific point with facts, numbers, context, and outcome", "[Topic 2] ..."],
-    "decisions": ${mode === 'meeting' ? '["Specific decision 1 with scope/details"]' : '[]'},
-    "actionItems": ${mode === 'meeting' ? '[{"owner": "Exact Owner/Team", "task": "Concrete specific deliverable/action in smooth Myanmar", "deadline": "Exact date/timeframe or TBD"}]' : '[]'}
+  <!-- CANVAS -->
+  <div id="cvwrap">
+    <div id="ph"><div class="phi">📊</div><p>📋 Template ရွေးပါ<br>သို့မဟုတ် Generate နှိပ်ပါ<br>သို့မဟုတ် Node Drag & Drop လုပ်ပါ</p></div>
+    <div id="ldg"><div class="spin"></div><span style="font-size:12px;color:var(--t2)">AI ဆွဲနေပါသည်...</span></div>
+    <div id="cvscroll"><svg id="cvsvg"></svg></div>
+    <div id="ehint">Node 1 click → Node 2 click (Esc = cancel)</div>
+  </div>
+</div>
+
+<!-- EDIT POPUP -->
+<div id="ep">
+  <h4>✏ NODE EDIT</h4>
+  <input type="text" id="eli" placeholder="Label...">
+  <div class="lbl" style="margin-bottom:5px">Type</div>
+  <div class="etr" id="etr"></div>
+  <div class="lbl" style="margin-bottom:5px">Department</div>
+  <select class="eds" id="eds"></select>
+  <div class="eac">
+    <button class="esv" onclick="saveEdit()">✓ Save</button>
+    <button class="edl" onclick="delNode()">🗑</button>
+    <button class="ecl" onclick="closeEdit()">✕</button>
+  </div>
+</div>
+
+<!-- EDGE EDIT POPUP -->
+<div id="eep">
+  <h4>↗ EDGE EDIT</h4>
+  <span class="ee-lbl">Label</span>
+  <input type="text" id="ee-label" placeholder="Label (ဗလာ=မထည့်)">
+  <div class="ee-row">
+    <span class="ee-lbl">Line Style</span>
+    <div class="ee-styles" id="ee-styles">
+      <div class="ee-sty on" data-style="solid" onclick="eeSetStyle('solid',this)"><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="2"/></svg>Solid</div>
+      <div class="ee-sty" data-style="dashed" onclick="eeSetStyle('dashed',this)"><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="5,3"/></svg>Dashed</div>
+      <div class="ee-sty" data-style="dotted" onclick="eeSetStyle('dotted',this)"><svg width="28" height="8"><line x1="0" y1="4" x2="28" y2="4" stroke="currentColor" stroke-width="2" stroke-dasharray="2,3"/></svg>Dotted</div>
+    </div>
+  </div>
+  <div class="ee-row">
+    <span class="ee-lbl">Color</span>
+    <div class="ee-colors" id="ee-colors">
+      <div class="ee-col on" data-color="#42426a" style="background:#42426a" onclick="eeSetColor('#42426a',this)"></div>
+      <div class="ee-col" data-color="#5b8af0" style="background:#5b8af0" onclick="eeSetColor('#5b8af0',this)"></div>
+      <div class="ee-col" data-color="#00c9a0" style="background:#00c9a0" onclick="eeSetColor('#00c9a0',this)"></div>
+      <div class="ee-col" data-color="#f08a3c" style="background:#f08a3c" onclick="eeSetColor('#f08a3c',this)"></div>
+      <div class="ee-col" data-color="#f05c5c" style="background:#f05c5c" onclick="eeSetColor('#f05c5c',this)"></div>
+      <div class="ee-col" data-color="#f0d84c" style="background:#f0d84c" onclick="eeSetColor('#f0d84c',this)"></div>
+      <div class="ee-col" data-color="#b86cf0" style="background:#b86cf0" onclick="eeSetColor('#b86cf0',this)"></div>
+      <div class="ee-col" data-color="#e0e4f8" style="background:#e0e4f8" onclick="eeSetColor('#e0e4f8',this)"></div>
+    </div>
+  </div>
+  <div class="ee-row">
+    <span class="ee-lbl">Width</span>
+    <div class="ee-widths" id="ee-widths">
+      <div class="ee-wid on" data-w="1.5" onclick="eeSetWidth('1.5',this)"><svg width="20" height="10"><line x1="0" y1="5" x2="20" y2="5" stroke="currentColor" stroke-width="1.5"/></svg>Thin</div>
+      <div class="ee-wid" data-w="2.5" onclick="eeSetWidth('2.5',this)"><svg width="20" height="10"><line x1="0" y1="5" x2="20" y2="5" stroke="currentColor" stroke-width="2.5"/></svg>Med</div>
+      <div class="ee-wid" data-w="4" onclick="eeSetWidth('4',this)"><svg width="20" height="10"><line x1="0" y1="5" x2="20" y2="5" stroke="currentColor" stroke-width="4"/></svg>Thick</div>
+    </div>
+  </div>
+  <div class="ee-row">
+    <span class="ee-lbl">Arrow</span>
+    <div class="ee-arrows" id="ee-arrows">
+      <div class="ee-arr on" data-arr="end" onclick="eeSetArrow('end',this)" title="Arrow at end">→</div>
+      <div class="ee-arr" data-arr="both" onclick="eeSetArrow('both',this)" title="Both ends">↔</div>
+      <div class="ee-arr" data-arr="none" onclick="eeSetArrow('none',this)" title="No arrow">—</div>
+      <div class="ee-arr" data-arr="start" onclick="eeSetArrow('start',this)" title="Arrow at start">←</div>
+    </div>
+  </div>
+  <div class="ee-actions">
+    <button class="ee-sv" onclick="saveEdgeEdit()">✓ Save</button>
+    <button class="ee-dl" onclick="deleteEdge()">🗑</button>
+    <button class="ee-cl" onclick="closeEdgeEdit()">✕</button>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast err" id="terr"></div>
+<div class="toast ok" id="tok"></div>
+
+<!-- TEMPLATE MODAL -->
+<div id="tmod">
+  <div id="tmodbox">
+    <div id="tmodhdr">
+      <span style="font-size:20px">📋</span>
+      <h2>TEMPLATE LIBRARY</h2>
+      <input class="tmod-search" id="tmod-search" placeholder="Template ရှာပါ..." oninput="filterTemplates()">
+      <button class="tmod-close" onclick="closeTemplateModal()">✕</button>
+    </div>
+    <div class="tmod-cats" id="tmod-cats"></div>
+    <div id="tmod-grid"></div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════════════
+const S = {
+  nodes:[], edges:[], depts:[], btype:'manufacturing',
+  svgW:0, svgH:0, layoutDir:'horizontal'
+};
+let editEdgeId=null;
+let editId=null, dragId=null, dragOX=0, dragOY=0;
+let edgeMode=false, edgeFrom=null;
+let sugTO=null, activeTemplateId=null, tmodCat='ALL';
+
+const NW=160, NH=52, DW=150, DH=68, LLW=38, LH=145, LPT=20, NGX=90;
+
+// ════════════════════════════════════════════════════════════════════
+// NODE TYPES
+// ════════════════════════════════════════════════════════════════════
+const NT = {
+  start:   {label:'Start',       color:'#00c9a0', shape:'pill'},
+  process: {label:'Process',     color:'#5b8af0', shape:'rect'},
+  decision:{label:'Decision',    color:'#f08a3c', shape:'diamond'},
+  io:      {label:'Input/Output',color:'#b86cf0', shape:'para'},
+  end:     {label:'End',         color:'#f05c5c', shape:'pill'},
+  delay:   {label:'Delay/Wait',  color:'#f0d84c', shape:'rect'},
+  doc:     {label:'Document',    color:'#60c0f0', shape:'doc'},
+};
+
+// ════════════════════════════════════════════════════════════════════
+// TEMPLATES DATA
+// ════════════════════════════════════════════════════════════════════
+const TEMPLATES = [
+  // ── MANUFACTURING ──────────────────────────────────────────────
+  {
+    id:'mfg-order', cat:'Manufacturing', icon:'🏭', tag:'ORDER', tagColor:'#5b8af0',
+    name:'Order to Delivery', desc:'ကုန်ပစ္စည်း Order မှ Delivery အထိ',
+    depts:['Sales','Production','QC','Logistics','Finance'],
+    nodes:[
+      {id:'n1',label:'Order လက်ခံ',type:'start',dept:'Sales'},
+      {id:'n2',label:'Stock စစ်ဆေး',type:'decision',dept:'Production'},
+      {id:'n3',label:'ထုတ်လုပ်မှုစတင်',type:'process',dept:'Production'},
+      {id:'n4',label:'Supplier မှာယူ',type:'process',dept:'Production'},
+      {id:'n5',label:'QC စစ်ဆေး',type:'decision',dept:'QC'},
+      {id:'n6',label:'Rework',type:'process',dept:'QC'},
+      {id:'n7',label:'ပေးပို့ပြင်ဆင်',type:'process',dept:'Logistics'},
+      {id:'n8',label:'ပေးပို့',type:'process',dept:'Logistics'},
+      {id:'n9',label:'Invoice ထုတ်',type:'doc',dept:'Finance'},
+      {id:'n10',label:'ပြီးဆုံး',type:'end',dept:'Finance'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:'ရှိ'},
+      {id:'e3',from:'n2',to:'n4',label:'မရှိ'},
+      {id:'e4',from:'n3',to:'n5',label:''},
+      {id:'e5',from:'n4',to:'n3',label:''},
+      {id:'e6',from:'n5',to:'n7',label:'Pass'},
+      {id:'e7',from:'n5',to:'n6',label:'Fail'},
+      {id:'e8',from:'n6',to:'n5',label:''},
+      {id:'e9',from:'n7',to:'n8',label:''},
+      {id:'e10',from:'n8',to:'n9',label:''},
+      {id:'e11',from:'n9',to:'n10',label:''},
+    ]
+  },
+  {
+    id:'mfg-qc', cat:'Manufacturing', icon:'✅', tag:'QUALITY', tagColor:'#00c9a0',
+    name:'Quality Control Process', desc:'ထုတ်ကုန် Quality စစ်ဆေးမှု',
+    depts:['Production','QC','Engineering','Management'],
+    nodes:[
+      {id:'n1',label:'ထုတ်ကုန်ရောက်',type:'start',dept:'Production'},
+      {id:'n2',label:'Visual Check',type:'process',dept:'QC'},
+      {id:'n3',label:'Visual OK?',type:'decision',dept:'QC'},
+      {id:'n4',label:'Lab Test',type:'process',dept:'QC'},
+      {id:'n5',label:'Lab OK?',type:'decision',dept:'QC'},
+      {id:'n6',label:'Root Cause Analysis',type:'process',dept:'Engineering'},
+      {id:'n7',label:'Approve',type:'process',dept:'Management'},
+      {id:'n8',label:'Reject & Rework',type:'process',dept:'Production'},
+      {id:'n9',label:'QC Certificate',type:'doc',dept:'QC'},
+      {id:'n10',label:'ပြီးဆုံး',type:'end',dept:'QC'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:'OK'},
+      {id:'e4',from:'n3',to:'n8',label:'Fail'},
+      {id:'e5',from:'n4',to:'n5',label:''},
+      {id:'e6',from:'n5',to:'n7',label:'Pass'},
+      {id:'e7',from:'n5',to:'n6',label:'Fail'},
+      {id:'e8',from:'n6',to:'n8',label:''},
+      {id:'e9',from:'n8',to:'n2',label:'Retry'},
+      {id:'e10',from:'n7',to:'n9',label:''},
+      {id:'e11',from:'n9',to:'n10',label:''},
+    ]
+  },
+  {
+    id:'mfg-procure', cat:'Manufacturing', icon:'🛒', tag:'PROCUREMENT', tagColor:'#f0d84c',
+    name:'Procurement Process', desc:'ကုန်ကြမ်း မှာယူမှု လုပ်ငန်းစဉ်',
+    depts:['Production','Purchasing','Finance','Management'],
+    nodes:[
+      {id:'n1',label:'လိုအပ်ချက်ထောက်',type:'start',dept:'Production'},
+      {id:'n2',label:'PR ရေးဆွဲ',type:'doc',dept:'Purchasing'},
+      {id:'n3',label:'Manager Approve',type:'decision',dept:'Management'},
+      {id:'n4',label:'Supplier ရှာ',type:'process',dept:'Purchasing'},
+      {id:'n5',label:'Quotation ယူ',type:'process',dept:'Purchasing'},
+      {id:'n6',label:'PO ထုတ်',type:'doc',dept:'Purchasing'},
+      {id:'n7',label:'ကုန်ရောက်စစ်',type:'decision',dept:'Production'},
+      {id:'n8',label:'Invoice စစ်',type:'process',dept:'Finance'},
+      {id:'n9',label:'ငွေပေး',type:'process',dept:'Finance'},
+      {id:'n10',label:'ပြီးဆုံး',type:'end',dept:'Finance'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:'Approved'},
+      {id:'e4',from:'n3',to:'n2',label:'Rejected'},
+      {id:'e5',from:'n4',to:'n5',label:''},
+      {id:'e6',from:'n5',to:'n6',label:''},
+      {id:'e7',from:'n6',to:'n7',label:''},
+      {id:'e8',from:'n7',to:'n8',label:'OK'},
+      {id:'e9',from:'n7',to:'n4',label:'Return'},
+      {id:'e10',from:'n8',to:'n9',label:''},
+      {id:'e11',from:'n9',to:'n10',label:''},
+    ]
+  },
+
+  // ── SERVICE ─────────────────────────────────────────────────────
+  {
+    id:'svc-complaint', cat:'Service', icon:'📞', tag:'COMPLAINT', tagColor:'#f05c5c',
+    name:'Customer Complaint', desc:'ဖောက်သည် တိုင်ကြားမှု ကိုင်တွယ်ရေး',
+    depts:['Customer Service','Technical','Management','Finance'],
+    nodes:[
+      {id:'n1',label:'တိုင်ကြားချက်ရ',type:'start',dept:'Customer Service'},
+      {id:'n2',label:'Log & Categorize',type:'process',dept:'Customer Service'},
+      {id:'n3',label:'Level 1 ဖြေ',type:'decision',dept:'Customer Service'},
+      {id:'n4',label:'Customer ကိုနှစ်ဆ',type:'process',dept:'Customer Service'},
+      {id:'n5',label:'Escalate',type:'process',dept:'Technical'},
+      {id:'n6',label:'Technical စစ်',type:'process',dept:'Technical'},
+      {id:'n7',label:'ဖြေနိုင်သလား',type:'decision',dept:'Technical'},
+      {id:'n8',label:'Manager ဆုံးဖြတ်',type:'process',dept:'Management'},
+      {id:'n9',label:'Refund/Comp',type:'process',dept:'Finance'},
+      {id:'n10',label:'Close Case',type:'end',dept:'Customer Service'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:'ဖြေနိုင်'},
+      {id:'e4',from:'n3',to:'n5',label:'မဖြေနိုင်'},
+      {id:'e5',from:'n5',to:'n6',label:''},
+      {id:'e6',from:'n6',to:'n7',label:''},
+      {id:'e7',from:'n7',to:'n4',label:'ဖြေ'},
+      {id:'e8',from:'n7',to:'n8',label:'မဖြေ'},
+      {id:'e9',from:'n8',to:'n9',label:''},
+      {id:'e10',from:'n4',to:'n10',label:''},
+      {id:'e11',from:'n9',to:'n10',label:''},
+    ]
+  },
+  {
+    id:'svc-onboard', cat:'Service', icon:'🤝', tag:'ONBOARDING', tagColor:'#00c9a0',
+    name:'Customer Onboarding', desc:'ဖောက်သည်သစ် Onboarding',
+    depts:['Sales','Operations','Technical','Finance'],
+    nodes:[
+      {id:'n1',label:'Lead ရရှိ',type:'start',dept:'Sales'},
+      {id:'n2',label:'ထောက်ပြ',type:'process',dept:'Sales'},
+      {id:'n3',label:'Demo ပြ',type:'process',dept:'Sales'},
+      {id:'n4',label:'Contract ချုပ်',type:'decision',dept:'Sales'},
+      {id:'n5',label:'Account Setup',type:'process',dept:'Operations'},
+      {id:'n6',label:'Training',type:'process',dept:'Technical'},
+      {id:'n7',label:'Go-Live',type:'process',dept:'Technical'},
+      {id:'n8',label:'Invoice',type:'doc',dept:'Finance'},
+      {id:'n9',label:'Follow-up',type:'process',dept:'Sales'},
+      {id:'n10',label:'Active Customer',type:'end',dept:'Sales'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:''},
+      {id:'e4',from:'n4',to:'n5',label:'Sign'},
+      {id:'e5',from:'n4',to:'n3',label:'Revise'},
+      {id:'e6',from:'n5',to:'n6',label:''},
+      {id:'e7',from:'n6',to:'n7',label:''},
+      {id:'e8',from:'n7',to:'n8',label:''},
+      {id:'e9',from:'n8',to:'n9',label:''},
+      {id:'e10',from:'n9',to:'n10',label:''},
+    ]
+  },
+  {
+    id:'svc-support', cat:'Service', icon:'🛠', tag:'SUPPORT', tagColor:'#b86cf0',
+    name:'IT Support Ticket', desc:'IT Support Ticket စီမံမှု',
+    depts:['Customer Service','L1 Support','L2 Support','Management'],
+    nodes:[
+      {id:'n1',label:'Ticket ဖွင့်',type:'start',dept:'Customer Service'},
+      {id:'n2',label:'Priority သတ်မှတ်',type:'process',dept:'Customer Service'},
+      {id:'n3',label:'L1 ဖြေ',type:'decision',dept:'L1 Support'},
+      {id:'n4',label:'L2 Escalate',type:'process',dept:'L2 Support'},
+      {id:'n5',label:'L2 ဖြေ',type:'decision',dept:'L2 Support'},
+      {id:'n6',label:'Manager ဆုံးဖြတ်',type:'process',dept:'Management'},
+      {id:'n7',label:'ဖြေချက်မှတ်တမ်း',type:'doc',dept:'L1 Support'},
+      {id:'n8',label:'Ticket Close',type:'end',dept:'Customer Service'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n7',label:'Resolved'},
+      {id:'e4',from:'n3',to:'n4',label:'Escalate'},
+      {id:'e5',from:'n4',to:'n5',label:''},
+      {id:'e6',from:'n5',to:'n7',label:'Resolved'},
+      {id:'e7',from:'n5',to:'n6',label:'Escalate'},
+      {id:'e8',from:'n6',to:'n7',label:''},
+      {id:'e9',from:'n7',to:'n8',label:''},
+    ]
+  },
+
+  // ── HR ──────────────────────────────────────────────────────────
+  {
+    id:'hr-recruit', cat:'HR', icon:'👥', tag:'RECRUIT', tagColor:'#5b8af0',
+    name:'Recruitment Process', desc:'ဝန်ထမ်းခေါ်ယူမှု လုပ်ငန်းစဉ်',
+    depts:['HR','Hiring Manager','Management','Finance'],
+    nodes:[
+      {id:'n1',label:'ရာထူးလစ်လပ်ထ',type:'start',dept:'HR'},
+      {id:'n2',label:'JD ရေးဆွဲ',type:'doc',dept:'HR'},
+      {id:'n3',label:'ကြော်ငြာထုတ်',type:'process',dept:'HR'},
+      {id:'n4',label:'CV စစ်',type:'process',dept:'HR'},
+      {id:'n5',label:'Interview',type:'process',dept:'Hiring Manager'},
+      {id:'n6',label:'Pass?',type:'decision',dept:'Hiring Manager'},
+      {id:'n7',label:'Offer Letter',type:'doc',dept:'HR'},
+      {id:'n8',label:'Accept?',type:'decision',dept:'HR'},
+      {id:'n9',label:'Onboarding',type:'process',dept:'HR'},
+      {id:'n10',label:'ပြီးဆုံး',type:'end',dept:'HR'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:''},
+      {id:'e4',from:'n4',to:'n5',label:''},
+      {id:'e5',from:'n5',to:'n6',label:''},
+      {id:'e6',from:'n6',to:'n7',label:'Pass'},
+      {id:'e7',from:'n6',to:'n3',label:'Fail'},
+      {id:'e8',from:'n7',to:'n8',label:''},
+      {id:'e9',from:'n8',to:'n9',label:'Accept'},
+      {id:'e10',from:'n8',to:'n3',label:'Decline'},
+      {id:'e11',from:'n9',to:'n10',label:''},
+    ]
+  },
+  {
+    id:'hr-leave', cat:'HR', icon:'🗓', tag:'LEAVE', tagColor:'#f0d84c',
+    name:'Leave Approval', desc:'ခွင့်လျှောက်ထားမှု Approval',
+    depts:['Employee','HR','Manager','Management'],
+    nodes:[
+      {id:'n1',label:'ခွင့်လျှောက်',type:'start',dept:'Employee'},
+      {id:'n2',label:'Form ဖြည့်',type:'doc',dept:'Employee'},
+      {id:'n3',label:'Manager Approve',type:'decision',dept:'Manager'},
+      {id:'n4',label:'HR စစ်ဆေး',type:'process',dept:'HR'},
+      {id:'n5',label:'Balance OK?',type:'decision',dept:'HR'},
+      {id:'n6',label:'Approve',type:'process',dept:'HR'},
+      {id:'n7',label:'Reject',type:'process',dept:'HR'},
+      {id:'n8',label:'System Update',type:'process',dept:'HR'},
+      {id:'n9',label:'ပြီးဆုံး',type:'end',dept:'HR'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:'Approved'},
+      {id:'e4',from:'n3',to:'n7',label:'Rejected'},
+      {id:'e5',from:'n4',to:'n5',label:''},
+      {id:'e6',from:'n5',to:'n6',label:'OK'},
+      {id:'e7',from:'n5',to:'n7',label:'Exceed'},
+      {id:'e8',from:'n6',to:'n8',label:''},
+      {id:'e9',from:'n7',to:'n9',label:''},
+      {id:'e10',from:'n8',to:'n9',label:''},
+    ]
+  },
+
+  // ── FINANCE ─────────────────────────────────────────────────────
+  {
+    id:'fin-invoice', cat:'Finance', icon:'🧾', tag:'INVOICE', tagColor:'#f0d84c',
+    name:'Invoice Processing', desc:'Invoice လက်ခံ၍ ပေးချေမှု',
+    depts:['Procurement','Finance','Management','Vendor'],
+    nodes:[
+      {id:'n1',label:'Invoice ရ',type:'start',dept:'Finance'},
+      {id:'n2',label:'PO နှင့်တိုက်',type:'decision',dept:'Finance'},
+      {id:'n3',label:'Discrepancy ဖြေ',type:'process',dept:'Procurement'},
+      {id:'n4',label:'Manager Approve',type:'decision',dept:'Management'},
+      {id:'n5',label:'Payment Process',type:'process',dept:'Finance'},
+      {id:'n6',label:'Vendor ကိုပေး',type:'process',dept:'Finance'},
+      {id:'n7',label:'Receipt မှတ်',type:'doc',dept:'Finance'},
+      {id:'n8',label:'ပြီးဆုံး',type:'end',dept:'Finance'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n4',label:'Match'},
+      {id:'e3',from:'n2',to:'n3',label:'Mismatch'},
+      {id:'e4',from:'n3',to:'n2',label:'Recheck'},
+      {id:'e5',from:'n4',to:'n5',label:'Approved'},
+      {id:'e6',from:'n4',to:'n1',label:'Rejected'},
+      {id:'e7',from:'n5',to:'n6',label:''},
+      {id:'e8',from:'n6',to:'n7',label:''},
+      {id:'e9',from:'n7',to:'n8',label:''},
+    ]
+  },
+  {
+    id:'fin-budget', cat:'Finance', icon:'💰', tag:'BUDGET', tagColor:'#00c9a0',
+    name:'Budget Approval', desc:'ဘတ်ဂျက် တင်ပြ၍ Approve မှု',
+    depts:['Department','Finance','Management','Board'],
+    nodes:[
+      {id:'n1',label:'Budget ရေးဆွဲ',type:'start',dept:'Department'},
+      {id:'n2',label:'Finance စစ်',type:'process',dept:'Finance'},
+      {id:'n3',label:'Finance Approve?',type:'decision',dept:'Finance'},
+      {id:'n4',label:'Management Review',type:'process',dept:'Management'},
+      {id:'n5',label:'Board Approve?',type:'decision',dept:'Board'},
+      {id:'n6',label:'Budget ခွင့်ပြု',type:'process',dept:'Finance'},
+      {id:'n7',label:'ပြင်ဆင်ပြ',type:'process',dept:'Department'},
+      {id:'n8',label:'Budget Sheet',type:'doc',dept:'Finance'},
+      {id:'n9',label:'ပြီးဆုံး',type:'end',dept:'Finance'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:'OK'},
+      {id:'e4',from:'n3',to:'n7',label:'Revise'},
+      {id:'e5',from:'n4',to:'n5',label:''},
+      {id:'e6',from:'n5',to:'n6',label:'Approved'},
+      {id:'e7',from:'n5',to:'n7',label:'Rejected'},
+      {id:'e8',from:'n7',to:'n1',label:'Redo'},
+      {id:'e9',from:'n6',to:'n8',label:''},
+      {id:'e10',from:'n8',to:'n9',label:''},
+    ]
+  },
+
+  // ── RETAIL ──────────────────────────────────────────────────────
+  {
+    id:'ret-ecom', cat:'Retail', icon:'🛍', tag:'E-COMMERCE', tagColor:'#b86cf0',
+    name:'E-Commerce Order', desc:'Online Order မှ Delivery အထိ',
+    depts:['Customer','Order Management','Warehouse','Delivery','Finance'],
+    nodes:[
+      {id:'n1',label:'Order တင်',type:'start',dept:'Customer'},
+      {id:'n2',label:'Payment စစ်',type:'decision',dept:'Finance'},
+      {id:'n3',label:'Order Confirm',type:'process',dept:'Order Management'},
+      {id:'n4',label:'Warehouse Pick',type:'process',dept:'Warehouse'},
+      {id:'n5',label:'Pack',type:'process',dept:'Warehouse'},
+      {id:'n6',label:'Dispatch',type:'process',dept:'Delivery'},
+      {id:'n7',label:'Delivered?',type:'decision',dept:'Delivery'},
+      {id:'n8',label:'Confirmation',type:'process',dept:'Customer'},
+      {id:'n9',label:'Re-deliver',type:'process',dept:'Delivery'},
+      {id:'n10',label:'ပြီးဆုံး',type:'end',dept:'Order Management'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:'OK'},
+      {id:'e3',from:'n2',to:'n1',label:'Fail'},
+      {id:'e4',from:'n3',to:'n4',label:''},
+      {id:'e5',from:'n4',to:'n5',label:''},
+      {id:'e6',from:'n5',to:'n6',label:''},
+      {id:'e7',from:'n6',to:'n7',label:''},
+      {id:'e8',from:'n7',to:'n8',label:'Yes'},
+      {id:'e9',from:'n7',to:'n9',label:'No'},
+      {id:'e10',from:'n9',to:'n7',label:'Retry'},
+      {id:'e11',from:'n8',to:'n10',label:''},
+    ]
+  },
+  {
+    id:'ret-return', cat:'Retail', icon:'🔄', tag:'RETURN', tagColor:'#f05c5c',
+    name:'Product Return & Refund', desc:'ကုန်ပစ္စည်း ပြန်ပို့၍ Refund မှု',
+    depts:['Customer Service','Warehouse','QC','Finance'],
+    nodes:[
+      {id:'n1',label:'Return Request',type:'start',dept:'Customer Service'},
+      {id:'n2',label:'Reason စစ်',type:'decision',dept:'Customer Service'},
+      {id:'n3',label:'Return Approve',type:'process',dept:'Customer Service'},
+      {id:'n4',label:'ကုန်ရောက်',type:'process',dept:'Warehouse'},
+      {id:'n5',label:'Item စစ်',type:'decision',dept:'QC'},
+      {id:'n6',label:'Restock',type:'process',dept:'Warehouse'},
+      {id:'n7',label:'Dispose',type:'process',dept:'Warehouse'},
+      {id:'n8',label:'Refund Process',type:'process',dept:'Finance'},
+      {id:'n9',label:'ပြီးဆုံး',type:'end',dept:'Finance'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:'Valid'},
+      {id:'e3',from:'n2',to:'n9',label:'Invalid'},
+      {id:'e4',from:'n3',to:'n4',label:''},
+      {id:'e5',from:'n4',to:'n5',label:''},
+      {id:'e6',from:'n5',to:'n6',label:'OK'},
+      {id:'e7',from:'n5',to:'n7',label:'Damaged'},
+      {id:'e8',from:'n6',to:'n8',label:''},
+      {id:'e9',from:'n7',to:'n8',label:''},
+      {id:'e10',from:'n8',to:'n9',label:''},
+    ]
+  },
+
+  // ── LOGISTICS ───────────────────────────────────────────────────
+  {
+    id:'log-freight', cat:'Logistics', icon:'🚢', tag:'FREIGHT', tagColor:'#5b8af0',
+    name:'Freight & Customs', desc:'ကုန်တင်ပို့ Customs ကိုင်တွယ်ရေး',
+    depts:['Operations','Customs','Transport','Finance','Customer'],
+    nodes:[
+      {id:'n1',label:'Shipment Plan',type:'start',dept:'Operations'},
+      {id:'n2',label:'Doc ပြင်ဆင်',type:'doc',dept:'Operations'},
+      {id:'n3',label:'Customs တင်',type:'process',dept:'Customs'},
+      {id:'n4',label:'Clearance OK?',type:'decision',dept:'Customs'},
+      {id:'n5',label:'Issue ဖြေ',type:'process',dept:'Operations'},
+      {id:'n6',label:'Port မှထုတ်',type:'process',dept:'Transport'},
+      {id:'n7',label:'ပေးပို့',type:'process',dept:'Transport'},
+      {id:'n8',label:'POD လက်မှတ်',type:'doc',dept:'Customer'},
+      {id:'n9',label:'Invoice',type:'doc',dept:'Finance'},
+      {id:'n10',label:'ပြီးဆုံး',type:'end',dept:'Finance'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:''},
+      {id:'e4',from:'n4',to:'n6',label:'Clear'},
+      {id:'e5',from:'n4',to:'n5',label:'Hold'},
+      {id:'e6',from:'n5',to:'n3',label:'Resubmit'},
+      {id:'e7',from:'n6',to:'n7',label:''},
+      {id:'e8',from:'n7',to:'n8',label:''},
+      {id:'e9',from:'n8',to:'n9',label:''},
+      {id:'e10',from:'n9',to:'n10',label:''},
+    ]
+  },
+
+  // ── HEALTHCARE ──────────────────────────────────────────────────
+  {
+    id:'hc-opd', cat:'Healthcare', icon:'🏥', tag:'OPD', tagColor:'#00c9a0',
+    name:'OPD Patient Flow', desc:'OPD လူနာ စစ်ဆေးမှု လုပ်ငန်းစဉ်',
+    depts:['Reception','Triage','Doctor','Pharmacy','Billing'],
+    nodes:[
+      {id:'n1',label:'လူနာဝင်',type:'start',dept:'Reception'},
+      {id:'n2',label:'Register',type:'process',dept:'Reception'},
+      {id:'n3',label:'Triage',type:'process',dept:'Triage'},
+      {id:'n4',label:'Emergency?',type:'decision',dept:'Triage'},
+      {id:'n5',label:'Emergency Ward',type:'process',dept:'Doctor'},
+      {id:'n6',label:'ဆရာဝန်စစ်',type:'process',dept:'Doctor'},
+      {id:'n7',label:'Test မှာ',type:'decision',dept:'Doctor'},
+      {id:'n8',label:'Lab/X-Ray',type:'process',dept:'Doctor'},
+      {id:'n9',label:'ဆေးစာ',type:'doc',dept:'Doctor'},
+      {id:'n10',label:'ဆေးထုတ်',type:'process',dept:'Pharmacy'},
+      {id:'n11',label:'Bill',type:'process',dept:'Billing'},
+      {id:'n12',label:'Discharge',type:'end',dept:'Billing'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:''},
+      {id:'e4',from:'n4',to:'n5',label:'Yes'},
+      {id:'e5',from:'n4',to:'n6',label:'No'},
+      {id:'e6',from:'n5',to:'n9',label:''},
+      {id:'e7',from:'n6',to:'n7',label:''},
+      {id:'e8',from:'n7',to:'n8',label:'Yes'},
+      {id:'e9',from:'n7',to:'n9',label:'No'},
+      {id:'e10',from:'n8',to:'n9',label:''},
+      {id:'e11',from:'n9',to:'n10',label:''},
+      {id:'e12',from:'n10',to:'n11',label:''},
+      {id:'e13',from:'n11',to:'n12',label:''},
+    ]
+  },
+
+  // ── GENERAL ─────────────────────────────────────────────────────
+  {
+    id:'gen-approval', cat:'General', icon:'✍', tag:'APPROVAL', tagColor:'#5b8af0',
+    name:'General Approval Flow', desc:'ယေဘူယျ Approval လုပ်ငန်းစဉ်',
+    depts:['Requester','Reviewer','Approver','System'],
+    nodes:[
+      {id:'n1',label:'Request တင်',type:'start',dept:'Requester'},
+      {id:'n2',label:'Form ဖြည့်',type:'doc',dept:'Requester'},
+      {id:'n3',label:'Reviewer စစ်',type:'process',dept:'Reviewer'},
+      {id:'n4',label:'Complete?',type:'decision',dept:'Reviewer'},
+      {id:'n5',label:'ပြင်ဆင်ပြ',type:'process',dept:'Requester'},
+      {id:'n6',label:'Approver',type:'process',dept:'Approver'},
+      {id:'n7',label:'Approved?',type:'decision',dept:'Approver'},
+      {id:'n8',label:'System Update',type:'process',dept:'System'},
+      {id:'n9',label:'Notify',type:'process',dept:'System'},
+      {id:'n10',label:'ပြီးဆုံး',type:'end',dept:'System'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:''},
+      {id:'e4',from:'n4',to:'n6',label:'OK'},
+      {id:'e5',from:'n4',to:'n5',label:'Incomplete'},
+      {id:'e6',from:'n5',to:'n2',label:''},
+      {id:'e7',from:'n6',to:'n7',label:''},
+      {id:'e8',from:'n7',to:'n8',label:'Yes'},
+      {id:'e9',from:'n7',to:'n9',label:'No'},
+      {id:'e10',from:'n8',to:'n9',label:''},
+      {id:'e11',from:'n9',to:'n10',label:''},
+    ]
+  },
+  {
+    id:'gen-project', cat:'General', icon:'📌', tag:'PROJECT', tagColor:'#f08a3c',
+    name:'Project Management', desc:'Project စီမံကိန်း အဆင့်ဆင့်',
+    depts:['Management','Planning','Execution','QA','Closure'],
+    nodes:[
+      {id:'n1',label:'Project ခွင့်ပြု',type:'start',dept:'Management'},
+      {id:'n2',label:'Kick-off',type:'process',dept:'Planning'},
+      {id:'n3',label:'WBS ရေးဆွဲ',type:'doc',dept:'Planning'},
+      {id:'n4',label:'Resources Assign',type:'process',dept:'Planning'},
+      {id:'n5',label:'Execute',type:'process',dept:'Execution'},
+      {id:'n6',label:'On Track?',type:'decision',dept:'Management'},
+      {id:'n7',label:'Corrective Action',type:'process',dept:'Execution'},
+      {id:'n8',label:'QA Review',type:'process',dept:'QA'},
+      {id:'n9',label:'Pass?',type:'decision',dept:'QA'},
+      {id:'n10',label:'Project Close',type:'process',dept:'Closure'},
+      {id:'n11',label:'Lessons Learned',type:'doc',dept:'Closure'},
+      {id:'n12',label:'ပြီးဆုံး',type:'end',dept:'Closure'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:''},
+      {id:'e3',from:'n3',to:'n4',label:''},
+      {id:'e4',from:'n4',to:'n5',label:''},
+      {id:'e5',from:'n5',to:'n6',label:''},
+      {id:'e6',from:'n6',to:'n8',label:'Yes'},
+      {id:'e7',from:'n6',to:'n7',label:'No'},
+      {id:'e8',from:'n7',to:'n5',label:''},
+      {id:'e9',from:'n8',to:'n9',label:''},
+      {id:'e10',from:'n9',to:'n10',label:'Pass'},
+      {id:'e11',from:'n9',to:'n5',label:'Fail'},
+      {id:'e12',from:'n10',to:'n11',label:''},
+      {id:'e13',from:'n11',to:'n12',label:''},
+    ]
+  },
+  {
+    id:'gen-incident', cat:'General', icon:'🚨', tag:'INCIDENT', tagColor:'#f05c5c',
+    name:'Incident Management', desc:'အရေးပေါ် ဖြစ်ရပ် ကိုင်တွယ်ရေး',
+    depts:['Detection','Response','Investigation','Management','Communication'],
+    nodes:[
+      {id:'n1',label:'Incident ရှာဖွေ',type:'start',dept:'Detection'},
+      {id:'n2',label:'Severity ဆုံးဖြတ်',type:'decision',dept:'Response'},
+      {id:'n3',label:'Emergency Response',type:'process',dept:'Response'},
+      {id:'n4',label:'Standard Process',type:'process',dept:'Response'},
+      {id:'n5',label:'Contain',type:'process',dept:'Response'},
+      {id:'n6',label:'Investigate',type:'process',dept:'Investigation'},
+      {id:'n7',label:'Root Cause',type:'process',dept:'Investigation'},
+      {id:'n8',label:'Stakeholder Notify',type:'process',dept:'Communication'},
+      {id:'n9',label:'Corrective Action',type:'process',dept:'Management'},
+      {id:'n10',label:'Post-Incident Review',type:'doc',dept:'Management'},
+      {id:'n11',label:'Close',type:'end',dept:'Management'},
+    ],
+    edges:[
+      {id:'e1',from:'n1',to:'n2',label:''},
+      {id:'e2',from:'n2',to:'n3',label:'Critical'},
+      {id:'e3',from:'n2',to:'n4',label:'Normal'},
+      {id:'e4',from:'n3',to:'n5',label:''},
+      {id:'e5',from:'n4',to:'n5',label:''},
+      {id:'e6',from:'n5',to:'n8',label:''},
+      {id:'e7',from:'n5',to:'n6',label:''},
+      {id:'e8',from:'n6',to:'n7',label:''},
+      {id:'e9',from:'n7',to:'n9',label:''},
+      {id:'e10',from:'n8',to:'n9',label:''},
+      {id:'e11',from:'n9',to:'n10',label:''},
+      {id:'e12',from:'n10',to:'n11',label:''},
+    ]
+  },
+];
+
+// ════════════════════════════════════════════════════════════════════
+// DEPT DATA
+// ════════════════════════════════════════════════════════════════════
+const DEFLT_DEPTS = {
+  manufacturing:[
+    {name:'Sales',color:'#5b8af0'},{name:'Production',color:'#00c9a0'},
+    {name:'QC',color:'#f08a3c'},{name:'Logistics',color:'#b86cf0'},{name:'Finance',color:'#f0d84c'},
+  ],
+  service:[
+    {name:'Customer Service',color:'#5b8af0'},{name:'Operations',color:'#00c9a0'},
+    {name:'Technical',color:'#f08a3c'},{name:'Finance',color:'#f0d84c'},{name:'Management',color:'#b86cf0'},
+  ],
+  retail:[
+    {name:'Customer',color:'#5b8af0'},{name:'Order Management',color:'#00c9a0'},
+    {name:'Warehouse',color:'#f08a3c'},{name:'Delivery',color:'#b86cf0'},{name:'Finance',color:'#f0d84c'},
+  ],
+  logistics:[
+    {name:'Operations',color:'#5b8af0'},{name:'Customs',color:'#00c9a0'},
+    {name:'Transport',color:'#f08a3c'},{name:'Finance',color:'#f0d84c'},{name:'Customer',color:'#b86cf0'},
+  ],
+  finance:[
+    {name:'Department',color:'#5b8af0'},{name:'Finance',color:'#00c9a0'},
+    {name:'Management',color:'#f08a3c'},{name:'Board',color:'#b86cf0'},{name:'Vendor',color:'#f0d84c'},
+  ],
+  healthcare:[
+    {name:'Reception',color:'#5b8af0'},{name:'Triage',color:'#00c9a0'},
+    {name:'Doctor',color:'#f08a3c'},{name:'Pharmacy',color:'#b86cf0'},{name:'Billing',color:'#f0d84c'},
+  ],
+};
+
+const SUGG_DB = {
+  manufacturing:[
+    {text:'Order လက်ခံ',dept:'Sales',icon:'📥',type:'process'},
+    {text:'Stock စစ်ဆေး',dept:'Production',icon:'📦',type:'decision'},
+    {text:'ထုတ်လုပ်ညွှန်ကြား',dept:'Production',icon:'⚙️',type:'process'},
+    {text:'QC စစ်ဆေး',dept:'QC',icon:'✅',type:'decision'},
+    {text:'ပေးပို့ပြင်ဆင်',dept:'Logistics',icon:'📤',type:'process'},
+    {text:'Invoice ထုတ်',dept:'Finance',icon:'🧾',type:'doc'},
+    {text:'ငွေပေးချေ',dept:'Finance',icon:'💳',type:'process'},
+    {text:'Supplier မှာ',dept:'Production',icon:'🛒',type:'process'},
+  ],
+  service:[
+    {text:'Customer ဆက်သွယ်',dept:'Customer Service',icon:'📞',type:'process'},
+    {text:'လိုအပ်ချက်စစ်',dept:'Operations',icon:'🔍',type:'decision'},
+    {text:'Appointment ချိန်း',dept:'Customer Service',icon:'📅',type:'process'},
+    {text:'Feedback ယူ',dept:'Customer Service',icon:'⭐',type:'process'},
+    {text:'Escalate',dept:'Technical',icon:'⬆️',type:'process'},
+  ],
+  retail:[
+    {text:'Customer ဝင်',dept:'Customer',icon:'🛍️',type:'start'},
+    {text:'Stock စစ်',dept:'Warehouse',icon:'📦',type:'decision'},
+    {text:'ငွေပေး',dept:'Finance',icon:'💳',type:'process'},
+    {text:'Receipt ထုတ်',dept:'Finance',icon:'🧾',type:'doc'},
+    {text:'Stock Update',dept:'Warehouse',icon:'🔄',type:'process'},
+  ],
+  logistics:[
+    {text:'Order လက်ခံ',dept:'Operations',icon:'📋',type:'process'},
+    {text:'Warehouse Pick',dept:'Operations',icon:'🏭',type:'process'},
+    {text:'Pack လုပ်',dept:'Operations',icon:'📦',type:'process'},
+    {text:'Route ရွေး',dept:'Transport',icon:'🗺️',type:'decision'},
+    {text:'ပေးပို့',dept:'Transport',icon:'🚚',type:'process'},
+  ],
+  finance:[
+    {text:'Application လက်ခံ',dept:'Finance',icon:'📥',type:'process'},
+    {text:'KYC စစ်',dept:'Finance',icon:'🔍',type:'process'},
+    {text:'Approve ဆုံးဖြတ်',dept:'Management',icon:'⚖️',type:'decision'},
+    {text:'Payment Process',dept:'Finance',icon:'💰',type:'process'},
+    {text:'Report ထုတ်',dept:'Finance',icon:'📊',type:'doc'},
+  ],
+  healthcare:[
+    {text:'လူနာ Register',dept:'Reception',icon:'📝',type:'process'},
+    {text:'Triage စစ်',dept:'Triage',icon:'🩺',type:'decision'},
+    {text:'ဆရာဝန်စစ်',dept:'Doctor',icon:'👨‍⚕️',type:'process'},
+    {text:'ဆေးစာ',dept:'Doctor',icon:'💊',type:'doc'},
+    {text:'Bill ချ',dept:'Billing',icon:'🧾',type:'process'},
+  ],
+};
+
+// ════════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════════
+function initDepts(){
+  S.depts = DEFLT_DEPTS.manufacturing.map((d,i)=>({...d,id:'d'+i}));
+  renderDepts();
+}
+function initPalette(){
+  const pal=document.getElementById('npal'); pal.innerHTML='';
+  Object.entries(NT).forEach(([type,cfg])=>{
+    const el=document.createElement('div'); el.className='pn';
+    el.innerHTML=`<svg class="pnsh" viewBox="0 0 26 18">${shpPrev(cfg.shape,cfg.color)}</svg><span>${cfg.label}</span>`;
+    el.draggable=true;
+    el.addEventListener('dragstart',e=>e.dataTransfer.setData('ntype',type));
+    pal.appendChild(el);
+  });
+}
+function shpPrev(s,c){
+  if(s==='pill') return `<rect x="0" y="3" width="26" height="12" rx="6" fill="${c}" opacity=".2" stroke="${c}" stroke-width="1.5"/>`;
+  if(s==='diamond') return `<polygon points="13,1 25,9 13,17 1,9" fill="${c}" opacity=".2" stroke="${c}" stroke-width="1.5"/>`;
+  if(s==='para') return `<polygon points="4,17 0,1 22,1 26,17" fill="${c}" opacity=".2" stroke="${c}" stroke-width="1.5"/>`;
+  if(s==='doc') return `<path d="M1,1 L21,1 L21,13 L13,17 L1,17 Z" fill="${c}" opacity=".2" stroke="${c}" stroke-width="1.5"/>`;
+  return `<rect x="1" y="3" width="24" height="12" rx="4" fill="${c}" opacity=".2" stroke="${c}" stroke-width="1.5"/>`;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// DEPT MANAGEMENT
+// ════════════════════════════════════════════════════════════════════
+function setBT(type,el){
+  S.btype=type;
+  document.querySelectorAll('.btb').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  S.depts=(DEFLT_DEPTS[type]||DEFLT_DEPTS.manufacturing).map((d,i)=>({...d,id:'d'+i}));
+  renderDepts(); triggerSugg();
+}
+function renderDepts(){
+  const list=document.getElementById('dlist'); list.innerHTML='';
+  const DCOLORS=['#f05c5c','#4fc8f0','#f0e84c','#4ff0c0','#f07af0','#7af050'];
+  S.depts.forEach((d,i)=>{
+    const cnt=S.nodes.filter(n=>n.dept===d.id).length;
+    const el=document.createElement('div'); el.className='di';
+    el.innerHTML=`<div class="dd" style="background:${d.color}"></div><span class="dn">${d.name}</span><span class="dc">${cnt}</span><div class="dar"><button class="ib" onclick="removeDept('${d.id}')" title="Delete">✕</button></div>`;
+    list.appendChild(el);
+  });
+}
+function addDept(){
+  const inp=document.getElementById('ndi'); const name=inp.value.trim(); if(!name)return;
+  const colors=['#f05c5c','#4fc8f0','#f0e84c','#4ff0c0','#f07af0','#7af050'];
+  S.depts.push({id:'d'+Date.now(),name,color:colors[S.depts.length%colors.length]});
+  renderDepts(); inp.value='';
+  if(S.nodes.length) render();
+}
+function removeDept(id){
+  S.depts=S.depts.filter(d=>d.id!==id);
+  S.nodes.forEach(n=>{ if(n.dept===id) n.dept=S.depts[0]?.id||null; });
+  renderDepts(); if(S.nodes.length) render();
+}
+
+// ════════════════════════════════════════════════════════════════════
+// SUGGESTIONS
+// ════════════════════════════════════════════════════════════════════
+function onTA(){ clearTimeout(sugTO); sugTO=setTimeout(triggerSugg,220); }
+function triggerSugg(){
+  const val=document.getElementById('sta').value;
+  const last=val.split('\n').pop().replace(/^\d+\.\s*/,'').trim().toLowerCase();
+  const pool=SUGG_DB[S.btype]||[];
+  let f=last.length>0?pool.filter(s=>s.text.toLowerCase().includes(last)||last.split(' ').some(w=>w.length>1&&s.text.toLowerCase().includes(w))):pool.slice(0,6);
+  if(f.length===0&&last.length>0)f=pool.slice(0,5);
+  const box=document.getElementById('sugbox'),items=document.getElementById('sugitems');
+  items.innerHTML='';
+  f.slice(0,7).forEach(s=>{
+    const dc=S.depts.find(d=>d.name===s.dept);
+    const c=dc?dc.color:'#5b8af0';
+    const el=document.createElement('div'); el.className='si';
+    el.innerHTML=`<span class="si-ic">${s.icon}</span><div><div>${s.text}</div><span class="si-dept" style="background:${c}22;color:${c}">${s.dept}</span></div>`;
+    el.onclick=()=>applySugg(s.text);
+    items.appendChild(el);
+  });
+  box.style.display=f.length>0?'block':'none';
+}
+function applySugg(text){
+  const ta=document.getElementById('sta');
+  const lines=ta.value.split('\n'); const last=lines[lines.length-1].trim(); const n=lines.length;
+  if(last==='') lines[lines.length-1]=n+'. '+text;
+  else lines.push((n+1)+'. '+text);
+  ta.value=lines.join('\n')+'\n'; ta.focus(); triggerSugg();
+}
+function onKey(e){ if(e.key==='Tab'){e.preventDefault();const f=document.querySelector('.si');if(f)f.click();} }
+
+// ════════════════════════════════════════════════════════════════════
+// GENERATE
+// ════════════════════════════════════════════════════════════════════
+async function generate(){
+  const input=document.getElementById('sta').value.trim();
+  if(!input){showErr('အဆင့်များ ထည့်သွင်းပေးပါ');return;}
+  const apiKey=(document.getElementById('apikey-inp')||{}).value||'';
+  if(!apiKey){
+    showErr('⚙ API Key ထည့်သွင်းပေးပါ');
+    const bar=document.getElementById('apikey-bar');
+    if(bar){bar.style.border='1px solid var(--a1)';setTimeout(()=>bar.style.border='',1500);}
+    return;
   }
-}`;
-
-          const sumRes = await callGemini([{ text: summarizePrompt }], 0.2);
-          const outObj = sumRes?.output || sumRes || {};
-          if (sumRes?.title) session.title = sumRes.title;
-          session.output = {
-            summary: outObj.summary || '',
-            discussions: outObj.discussions || outObj.keyPoints || outObj.key_points || [],
-            decisions: outObj.decisions || [],
-            actionItems: outObj.actionItems || outObj.action_items || []
-          };
-        } else {
-          $('processingTitle').textContent = 'Step 2 (Local Mode): Transcript မှ Summary & Note ထုတ်ပေးနေပါသည်...';
-          $('processingDetail').textContent = 'Transcript စာသားများမှ Key Points နှင့် Action Items များ ခွဲထုတ်နေပါသည်';
-          await new Promise((r) => setTimeout(r, 400));
-          session.output = localSummarizeTranscript(session.transcript, mode);
-        }
-
-        saveSessionsToHistory();
-        renderSessionsList();
-        renderActiveSession();
-        switchTab('output');
-        showToast('Step 2 ပြီးပါပြီ — Summary နှင့် Meeting Note ထုတ်ပြီးပါပြီ');
-      } catch (err) {
-        showErrorBanner(err.message); showToast(`Summary Error: ${err.message}`);
-      } finally {
-        banner.classList.add('hidden');
-        $('summarizeBtn').disabled = false;
-      }
-    }
-
-    // =========================================================================
-    // 7. EXPORT & CLIPBOARD
-    // =========================================================================
-    function buildMarkdown(session, { includeTranscript = false } = {}) {
-      const o = session.output;
-      let md = `# ${session.title}\n`;
-      md += `- **Mode:** ${session.mode === 'meeting' ? 'Meeting Note' : 'General Summary'}\n`;
-      md += `- **Duration:** ${formatTime(session.durationSec)}\n\n`;
-      md += `## အနှစ်ချုပ် (Executive Summary)\n${o.summary}\n\n`;
-      if (o.discussions?.length) {
-                md += `## ${session.mode === 'summary' ? 'အဓိက အချက်များ (Key Takeaways)' : 'Key Points'}\n` + o.discussions.map((d) => `- ${d}`).join('\n') + '\n\n';
-      }
-      if (o.decisions?.length) {
-        md += `## ဆုံးဖြတ်ချက်များ\n` + o.decisions.map((d) => `- ${d}`).join('\n') + '\n\n';
-      }
-      if (o.actionItems?.length) {
-        md += `## Action Items\n| Owner | Task | Deadline |\n|---|---|---|\n`;
-        md += o.actionItems.map((i) => `| ${i.owner} | ${i.task} | ${i.deadline} |`).join('\n') + '\n\n';
-      }
-      if (includeTranscript && session.transcript?.length) {
-        md += `## Bilingual Transcript\n` + session.transcript.map((t) => `- **[${t.time}] ${t.speaker}:** ${t.text}`).join('\n');
-      }
-      return md;
-    }
-
-    function copyActiveOutput() {
-      const session = state.sessions.find((s) => s.id === state.activeSessionId);
-      if (!session) return;
-      const text = buildMarkdown(session);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
-    }
-
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Copied to clipboard!');
-      } catch (e) {
-        showToast('Copy failed');
-      }
-      document.body.removeChild(ta);
-    }
-
-    function exportMarkdown() {
-      const session = state.sessions.find((s) => s.id === state.activeSessionId);
-      if (!session) return;
-      const blob = new Blob([buildMarkdown(session)], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${session.title.replace(/[^a-z0-9\u1000-\u109F]+/gi, '_')}.md`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Exported Markdown file');
-    }
-
-    // =========================================================================
-    // 8. EVENT LISTENERS & INIT
-    // =========================================================================
-    $('recordBtn').addEventListener('click', startRecording);
-    $('pauseBtn').addEventListener('click', togglePause);
-    $('stopBtn').addEventListener('click', stopRecording);
-        function getActiveSessionSafe() {
-      return state.sessions.find((s) => s.id === state.activeSessionId) || null;
-    }
-
-    function buildExportHtml(session, { includeTranscript = false, transcriptOnly = false } = {}) {
-      const o = session.output || {};
-      const isSummary = session.mode === 'summary';
-      const discTitle = isSummary ? 'Key Takeaways' : 'Key Points';
-      const modeLabel = transcriptOnly ? 'Full Transcript' : (isSummary ? 'General Summary' : 'Meeting Note');
-      const dateStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
-      let body = `<div class="doc-header">`;
-      body += `<div class="brand">MINUTA &middot; ${modeLabel.toUpperCase()}</div>`;
-      body += `<h1>${escapeHtml(session.title || 'Minuta Note')}</h1>`;
-      body += `<p class="meta"><strong>Duration:</strong> ${formatTime(session.durationSec || 0)} &nbsp;&bull;&nbsp; <strong>Exported:</strong> ${dateStr}</p>`;
-      body += `</div>`;
-      if (!transcriptOnly) {
-        if (o.summary) {
-          body += `<div class="summary-box"><h2>Executive Summary</h2><p>${escapeHtml(o.summary)}</p></div>`;
-        }
-        if (o.discussions?.length) {
-          body += `<h2>${discTitle}</h2><ul>` + o.discussions.map((d) => {
-            const clean = escapeHtml(d).replace(/^\[([^\]]+)\]\s*/, '<strong>$1:</strong> ');
-            return `<li>${clean}</li>`;
-          }).join('') + `</ul>`;
-        }
-        if (!isSummary && o.decisions?.length) {
-          body += `<h2>Key Decisions</h2><ul class="decisions">` + o.decisions.map((d) => `<li>${escapeHtml(d)}</li>`).join('') + `</ul>`;
-        }
-        if (!isSummary && o.actionItems?.length) {
-          body += `<h2>Action Items</h2><table><thead><tr><th style="width:22%;">Owner</th><th>Task</th><th style="width:18%;">Deadline</th></tr></thead><tbody>` +
-            o.actionItems.map((a) => `<tr><td><strong>${escapeHtml(a.owner || '-')}</strong></td><td>${escapeHtml(a.task || a.item || '-')}</td><td>${escapeHtml(a.deadline || a.due || 'TBD')}</td></tr>`).join('') +
-            `</tbody></table>`;
-        }
-      }
-      if ((transcriptOnly || includeTranscript) && session.transcript?.length) {
-        const txClass = transcriptOnly ? 'transcript-only' : 'transcript-section';
-        body += `<div class="${txClass}">` + (transcriptOnly ? '' : '<h2>Full Transcript</h2>') +
-          session.transcript.map((t) => `<p class="tx-line"><span class="tx-meta">[${escapeHtml(t.time || '')}] ${escapeHtml(t.speaker || '')}:</span> ${escapeHtml(t.text || '')}</p>`).join('') + `</div>`;
-      }
-      const css = `
-        @page { size: A4; margin: 15mm 14mm; }
-        * { box-sizing: border-box; }
-        body { font-family: 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', sans-serif; font-size: 10.5pt; line-height: 1.7; color: #0f172a; margin: 0 auto; padding: 20px; max-width: 780px; }
-        .doc-header { border-bottom: 2px solid #4f46e5; padding-bottom: 10px; margin-bottom: 16px; }
-        .brand { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.08em; color: #4f46e5; margin-bottom: 4px; }
-        h1 { font-size: 17pt; line-height: 1.35; margin: 0 0 6px; color: #0f172a; }
-        .meta { color: #475569; font-size: 9pt; margin: 0; }
-        h2 { font-size: 11.5pt; margin: 18px 0 8px; padding-bottom: 3px; border-bottom: 1px solid #cbd5e1; color: #1e293b; page-break-after: avoid; break-after: avoid; }
-        .summary-box { background: #f8fafc; border-left: 4px solid #4f46e5; padding: 12px 14px; border-radius: 4px; margin-bottom: 14px; break-inside: avoid; page-break-inside: avoid; }
-        .summary-box h2 { margin-top: 0; border: none; padding: 0; color: #4f46e5; font-size: 10pt; text-transform: uppercase; letter-spacing: 0.05em; }
-        .summary-box p { margin: 4px 0 0; }
-        ul { margin: 6px 0 12px; padding-left: 20px; }
-        li { margin-bottom: 5px; break-inside: avoid; page-break-inside: avoid; }
-        ul.decisions li { background: #ecfdf5; border-left: 3px solid #059669; list-style: none; margin-left: -20px; padding: 6px 10px; border-radius: 3px; }
-        table { border-collapse: collapse; width: 100%; margin-top: 6px; font-size: 9.5pt; }
-        thead { display: table-header-group; }
-        tr { break-inside: avoid; page-break-inside: avoid; }
-        th { background: #f1f5f9; font-weight: 700; color: #334155; }
-        th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; vertical-align: top; }
-        .transcript-section { page-break-before: always; break-before: page; }
-        .transcript-only { margin-top: 4px; }
-        .tx-line { margin: 2px 0; font-size: 9pt; line-height: 1.5; break-inside: avoid; page-break-inside: avoid; }
-        .tx-meta { color: #3730a3; font-weight: 600; }
-        @media print { body { padding: 0; max-width: none; } }
-      `;
-      return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${escapeHtml(session.title || 'Minuta Note')}</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet"><style>${css}</style></head><body>${body}</body></html>`;
-    }
-
-    function buildPlainText(session) {
-      const o = session.output || {};
-      const isSummary = session.mode === 'summary';
-      const lines = [
-        session.title || 'Minuta Note',
-        `Mode: ${isSummary ? 'General Summary' : 'Meeting Note'} | Duration: ${formatTime(session.durationSec || 0)}`,
-        ''
-      ];
-      if (o.summary) {
-        lines.push('EXECUTIVE SUMMARY', o.summary, '');
-      }
-      if (o.discussions?.length) {
-        lines.push(isSummary ? 'KEY TAKEAWAYS' : 'KEY POINTS');
-        o.discussions.forEach((d) => lines.push(`• ${d.replace(/^\[([^\]]+)\]\s*/, '$1: ')}`));
-        lines.push('');
-      }
-      if (!isSummary && o.decisions?.length) {
-        lines.push('DECISIONS');
-        o.decisions.forEach((d) => lines.push(`• ${d}`));
-        lines.push('');
-      }
-      if (!isSummary && o.actionItems?.length) {
-        lines.push('ACTION ITEMS');
-        o.actionItems.forEach((a) => lines.push(`• ${a.owner || '-'} — ${a.task || a.item || '-'} (${a.deadline || a.due || '-'})`));
-        lines.push('');
-      }
-      return lines.join('\n');
-    }
-
-    async function copyCleanOutput() {
-      const session = getActiveSessionSafe();
-      if (!session || !session.output) return showToast('No summary to copy yet.');
-      const plain = buildPlainText(session);
-      const html = buildExportHtml(session);
-      try {
-        if (window.ClipboardItem && navigator.clipboard?.write) {
-          await navigator.clipboard.write([
-            new ClipboardItem({
-              'text/html': new Blob([html], { type: 'text/html' }),
-              'text/plain': new Blob([plain], { type: 'text/plain' })
-            })
-          ]);
-        } else {
-          await navigator.clipboard.writeText(plain);
-        }
-        showToast('Copied cleanly!');
-      } catch (_) {
-        await navigator.clipboard.writeText(plain).catch(() => {});
-        showToast('Copied as plain text!');
-      }
-    }
-
-    function buildTranscriptPlainText(session) {
-      if (!session?.transcript?.length) return '';
-      return session.transcript.map((t) => `[${t.time || ''}] ${t.speaker || ''}: ${t.text || ''}`).join('\n');
-    }
-
-    async function copyTranscriptText() {
-      const session = getActiveSessionSafe();
-      const plain = buildTranscriptPlainText(session);
-      if (!plain) return showToast('No transcript to copy yet.');
-      try {
-        await navigator.clipboard.writeText(plain);
-        showToast('Transcript copied!');
-      } catch (_) {
-        fallbackCopy(plain);
-      }
-    }
-
-    function exportWordDoc({ transcriptOnly = false } = {}) {
-      const session = getActiveSessionSafe();
-      if (!session) return showToast('No active session yet.');
-      if (transcriptOnly && !session.transcript?.length) return showToast('No transcript to export yet.');
-      if (!transcriptOnly && !session.output) return showToast('No summary to export yet.');
-      const html = buildExportHtml(session, { includeTranscript: false, transcriptOnly });
-      const blob = new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const base = (session.title || 'minuta_note').replace(/[\\/:*?"<>|]+/g, '_').slice(0, 70);
-      a.download = transcriptOnly ? `${base}_Transcript.doc` : `${base}.doc`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(transcriptOnly ? 'Transcript Word (.doc) downloaded!' : 'Meeting Note Word (.doc) downloaded!');
-    }
-
-    function exportPdfPrint({ transcriptOnly = false } = {}) {
-      const session = getActiveSessionSafe();
-      if (!session) return showToast('No active session yet.');
-      if (transcriptOnly && !session.transcript?.length) return showToast('No transcript to print yet.');
-      if (!transcriptOnly && !session.output) return showToast('No summary to print yet.');
-      const htmlContent = buildExportHtml(session, { includeTranscript: false, transcriptOnly });
-      let frame = document.getElementById('minutaPrintFrame');
-      if (frame) frame.remove();
-      frame = document.createElement('iframe');
-      frame.id = 'minutaPrintFrame';
-      frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;';
-      document.body.appendChild(frame);
-      const doc = frame.contentWindow.document;
-      doc.open();
-      doc.write(htmlContent);
-      doc.close();
-      const triggerPrint = () => {
-        try {
-          frame.contentWindow.focus();
-          frame.contentWindow.print();
-        } catch (_) {
-          const win = window.open('', '_blank');
-          if (!win) return showToast('Please allow popups to export PDF.');
-          win.document.open();
-          win.document.write(htmlContent);
-          win.document.close();
-          setTimeout(() => { win.focus(); win.print(); }, 600);
-        }
-      };
-      if (doc.fonts && doc.fonts.ready) {
-        doc.fonts.ready.then(() => setTimeout(triggerPrint, 250)).catch(() => setTimeout(triggerPrint, 700));
-      } else {
-        setTimeout(triggerPrint, 700);
-      }
-    }
-
-    $('copyOutputBtn').addEventListener('click', copyCleanOutput);
-    $('processBtn').addEventListener('click', transcribeAudioOnly);
-    $('summarizeBtn').addEventListener('click', generateSummaryFromTranscript);
-    $('exportDocBtn').addEventListener('click', () => exportWordDoc({ transcriptOnly: false }));
-    $('exportPdfBtn').addEventListener('click', () => exportPdfPrint({ transcriptOnly: false }));
-    $('exportMdBtn').addEventListener('click', exportMarkdown);
-    $('copyTranscriptBtn').addEventListener('click', copyTranscriptText);
-    $('exportTxDocBtn').addEventListener('click', () => exportWordDoc({ transcriptOnly: true }));
-    $('exportTxPdfBtn').addEventListener('click', () => exportPdfPrint({ transcriptOnly: true }));
-    $('transcriptSummarizeBtn').addEventListener('click', generateSummaryFromTranscript);
-    $('clearUploadedFileBtn').addEventListener('click', () => {
-      state.uploadedFile = null;
-      state.uploadedDurationSec = 0;
-      if (state.uploadedBlobUrl) {
-        try { URL.revokeObjectURL(state.uploadedBlobUrl); } catch (err) {}
-        state.uploadedBlobUrl = '';
-      }
-      $('audioUploadInput').value = '';
-      $('uploadedAudioPlayer').removeAttribute('src');
-      $('uploadedFileInfo').classList.add('hidden');
-      $('chunkBadge').textContent = state.recordedChunks.length ? `Chunk #${state.recordedChunks.length}` : 'Chunk #0';
-      $('timerDisplay').textContent = formatTime(state.elapsedSec);
-      $('processBtn').disabled = state.recordedChunks.length === 0;
-      showToast('Imported file removed');
+  setLd(true); document.getElementById('genbtn').disabled=true;
+  const dn=S.depts.map(d=>d.name).join(', ');
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "anthropic-version":"2023-06-01",
+        "anthropic-dangerous-direct-browser-access":"true",
+        "x-api-key": apiKey
+      },
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",max_tokens:1000,
+        system:`Extract workflow JSON. Return ONLY valid JSON, no markdown.\nDepartments: ${dn}\nFormat: {"nodes":[{"id":"n1","label":"label","type":"start|process|decision|io|end|delay|doc","dept":"Department"}],"edges":[{"id":"e1","from":"n1","to":"n2","label":""}]}\nRules: first=start,last=end; ? nodes=decision with 2 edges Yes/No; assign dept; labels max 28 chars; preserve Myanmar`,
+        messages:[{role:"user",content:`Business:${S.btype}\nDepts:${dn}\n\n${input}`}]
+      })
     });
+    const d=await r.json();
+    if(!r.ok){
+      if(r.status===401) throw new Error('API Key မမှန်ကန်ပါ (401 Unauthorized)');
+      if(r.status===429) throw new Error('Request များလွန်းသည် — ခဏစောင့်ပါ (429)');
+      throw new Error((d&&d.error&&d.error.message)||('HTTP '+r.status));
+    }
+    if(!d.content||!Array.isArray(d.content)||d.content.length===0)
+      throw new Error('API မှ response မရပါ — ထပ်ကြိုးစားပါ');
+    const raw=d.content.map(i=>i.text||'').join('');
+    const clean=raw.replace(/```json|```/g,'').trim();
+    const wf=JSON.parse(clean);
+    if(!wf||!Array.isArray(wf.nodes)) throw new Error('Diagram data မမှန်ကန်ပါ');
+    wf.nodes.forEach(n=>{
+      const dept=S.depts.find(d=>d.name===n.dept||d.name.toLowerCase()===(n.dept||'').toLowerCase());
+      n.dept=dept?dept.id:(S.depts[0]?.id||null);
+    });
+    S.nodes=wf.nodes.map(n=>({...n,x:0,y:0}));
+    S.edges=Array.isArray(wf.edges)?wf.edges:[];
+    activeTemplateId=null;
+    autoLayout(); hidePh(); renderDepts();
+    showOk('Diagram ဆွဲပြီးပါပြီ ✓');
+  }catch(e){showErr('Error: '+e.message);}
+  finally{setLd(false);document.getElementById('genbtn').disabled=false;}
+}
 
-    $('audioUploadInput').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (!file) return;
-      state.uploadedFile = file;
-      state.recordedChunks = [];
-      state.uploadedDurationSec = 0;
+// ════════════════════════════════════════════════════════════════════
+// TEMPLATE MODAL
+// ════════════════════════════════════════════════════════════════════
+function openTemplateModal(){
+  tmodCat='ALL';
+  renderTmodCats();
+  filterTemplates();
+  document.getElementById('tmod-search').value='';
+  document.getElementById('tmod').classList.add('on');
+}
+function closeTemplateModal(){ document.getElementById('tmod').classList.remove('on'); }
+document.getElementById('tmod').addEventListener('click',e=>{ if(e.target===document.getElementById('tmod'))closeTemplateModal(); });
 
-      if (state.uploadedBlobUrl) {
-        try { URL.revokeObjectURL(state.uploadedBlobUrl); } catch (err) {}
-      }
-      const url = URL.createObjectURL(file);
-      state.uploadedBlobUrl = url;
+function renderTmodCats(){
+  const cats=['ALL',...new Set(TEMPLATES.map(t=>t.cat))];
+  const el=document.getElementById('tmod-cats'); el.innerHTML='';
+  cats.forEach(c=>{
+    const btn=document.createElement('div'); btn.className='tmod-cat'+(c===tmodCat?' on':'');
+    btn.textContent=c; btn.onclick=()=>{tmodCat=c;renderTmodCats();filterTemplates();};
+    el.appendChild(btn);
+  });
+}
 
-      const mime = resolveAudioMime(file, file.name);
-      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
-      $('uploadedFileName').textContent = file.name;
-      $('uploadedFileMeta').textContent = `${sizeMB} MB • ${mime}`;
-      $('uploadedAudioPlayer').src = url;
-      $('uploadedFileInfo').classList.remove('hidden');
+function filterTemplates(){
+  const q=document.getElementById('tmod-search').value.toLowerCase();
+  const grid=document.getElementById('tmod-grid'); grid.innerHTML='';
+  TEMPLATES.filter(t=>{
+    const catOK=tmodCat==='ALL'||t.cat===tmodCat;
+    const qOK=!q||(t.name.toLowerCase().includes(q)||t.desc.toLowerCase().includes(q)||t.cat.toLowerCase().includes(q));
+    return catOK&&qOK;
+  }).forEach(t=>{
+    const card=document.createElement('div'); card.className='tmod-card'+(activeTemplateId===t.id?' active':'');
+    card.innerHTML=`
+      <div class="tmod-card-top">
+        <span class="tmod-card-icon">${t.icon}</span>
+        <span class="tmod-card-tag" style="background:${t.tagColor}22;color:${t.tagColor}">${t.tag}</span>
+      </div>
+      <div class="tmod-card-name">${t.name}</div>
+      <div class="tmod-card-desc">${t.desc}</div>
+      <div class="tmod-card-meta">
+        <span>🏢 ${t.cat}</span>
+        <span>📦 ${t.nodes.length} nodes</span>
+        <span>↗ ${t.edges.length} edges</span>
+      </div>`;
+    card.onclick=()=>loadTemplate(t.id);
+    grid.appendChild(card);
+  });
+  if(grid.children.length===0){
+    grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--t4);padding:40px;font-size:13px">Template မတွေ့ပါ</div>';
+  }
+}
 
-      const probe = new Audio(url);
-      probe.addEventListener('loadedmetadata', () => {
-        if (Number.isFinite(probe.duration) && probe.duration > 0) {
-          state.uploadedDurationSec = Math.round(probe.duration);
-          $('timerDisplay').textContent = formatTime(state.uploadedDurationSec);
-        }
+function loadTemplate(id){
+  const tpl=TEMPLATES.find(t=>t.id===id);
+  if(!tpl)return;
+  activeTemplateId=id;
+
+  // Setup depts from template
+  const dcolors=['#5b8af0','#00c9a0','#f08a3c','#b86cf0','#f0d84c','#f05c5c','#60c0f0','#f08080'];
+  S.depts=tpl.depts.map((n,i)=>({id:'td'+i,name:n,color:dcolors[i%dcolors.length]}));
+
+  // Map node depts
+  S.nodes=tpl.nodes.map(n=>{
+    const dept=S.depts.find(d=>d.name===n.dept);
+    return {...n,dept:dept?dept.id:(S.depts[0]?.id||null),x:0,y:0};
+  });
+  S.edges=tpl.edges.map(e=>({...e}));
+
+  autoLayout(); hidePh(); renderDepts();
+  closeTemplateModal();
+  showOk(`"${tpl.name}" template ထည့်ပြီးပါပြီ ✓`);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// LAYOUT
+// ════════════════════════════════════════════════════════════════════
+function setLayoutDir(dir){
+  S.layoutDir=dir;
+  document.getElementById('hb-layout-h').className='hb'+(dir==='horizontal'?' edge-on':'');
+  document.getElementById('hb-layout-v').className='hb'+(dir==='vertical'?' edge-on':'');
+  if(S.nodes.length) autoLayout();
+}
+
+function autoLayout(){
+  if(!S.nodes.length)return;
+  const adj={};
+  S.nodes.forEach(n=>adj[n.id]=[]);
+  S.edges.forEach(e=>{if(adj[e.from])adj[e.from].push(e.to);});
+  const order=topoSort(S.nodes,adj);
+  const col={}; order.forEach((id,i)=>col[id]=i);
+  const usedD=S.depts.filter(d=>S.nodes.some(n=>n.dept===d.id));
+
+  if(S.layoutDir==='vertical'){
+    // Vertical: dept lanes run left-to-right (columns), nodes flow top-to-bottom
+    const LCW=200; // lane column width
+    if(usedD.length===0){
+      S.nodes.forEach((n,i)=>{n.x=60;n.y=40+i*(NH+70);});
+    } else {
+      usedD.forEach((dept,di)=>{
+        const dn=S.nodes.filter(n=>n.dept===dept.id);
+        dn.sort((a,b)=>(col[a.id]||0)-(col[b.id]||0));
+        dn.forEach((node,i)=>{
+          node.x=di*LCW+20+(LCW-NW)/2;
+          node.y=60+i*(NH+70);
+        });
       });
+    }
+    const mxX=(usedD.length||1)*LCW+60;
+    const mxY=Math.max(...S.nodes.map(n=>n.y))+NH+80;
+    S.svgW=Math.max(mxX,600); S.svgH=Math.max(mxY,400);
+  } else {
+    // Horizontal: dept swimlanes top-to-bottom, nodes flow left-to-right
+    if(usedD.length===0){
+      S.nodes.forEach((n,i)=>{n.x=LLW+40+i*(NW+NGX);n.y=LPT+20;});
+    } else {
+      usedD.forEach((dept,di)=>{
+        const dn=S.nodes.filter(n=>n.dept===dept.id);
+        dn.sort((a,b)=>(col[a.id]||0)-(col[b.id]||0));
+        dn.forEach((node,i)=>{
+          node.x=LLW+40+i*(NW+NGX);
+          node.y=LPT+di*LH+(LH-NH)/2;
+        });
+      });
+    }
+    const mxX=Math.max(...S.nodes.map(n=>n.x))+NW+80;
+    const mxY=LPT+usedD.length*LH+40;
+    S.svgW=Math.max(mxX,700); S.svgH=Math.max(mxY,400);
+  }
+  render();
+}
 
-      $('chunkBadge').textContent = 'File Ready';
-      $('processBtn').disabled = false;
-      showToast(`Imported: ${file.name} (${sizeMB} MB)`);
-    });
+function topoSort(nodes,adj){
+  const ind={}; nodes.forEach(n=>ind[n.id]=0);
+  S.edges.forEach(e=>{if(ind[e.to]!==undefined)ind[e.to]++;});
+  const q=nodes.filter(n=>ind[n.id]===0).map(n=>n.id);
+  const res=[]; while(q.length){const id=q.shift();res.push(id);(adj[id]||[]).forEach(nx=>{ind[nx]--;if(ind[nx]===0)q.push(nx);});}
+  nodes.forEach(n=>{if(!res.includes(n.id))res.push(n.id);});
+  return res;
+}
 
-    $('sessionsList').addEventListener('click', (e) => {
-      const delBtn = e.target.closest('.delete-session-btn');
-      if (delBtn) {
-        e.stopPropagation();
-        const delId = delBtn.dataset.deleteId;
-        state.sessions = state.sessions.filter((s) => s.id !== delId);
-        if (state.activeSessionId === delId) {
-          state.activeSessionId = state.sessions[0]?.id || null;
-        }
-        saveSessionsToHistory();
-        renderSessionsList();
-        if (state.activeSessionId) {
-          renderActiveSession();
-        } else {
-          $('activeTitleInput').value = '';
-          $('tab-output').innerHTML = '<p class="text-xs text-slate-400 py-8 text-center">မှတ်တမ်းအသစ်တစ်ခု စတင်ရန် Record (သို့) Audio ဖိုင်တင်ပါ။</p>';
-          $('transcriptList').innerHTML = '';
-          $('chunksList').innerHTML = '';
-        }
-        showToast('Session deleted');
-        return;
-      }
-      const btn = e.target.closest('.session-item');
-      if (!btn) return;
-      state.activeSessionId = btn.dataset.sessionId;
-      renderSessionsList();
-      renderActiveSession();
-    });
+// ════════════════════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════════════════════
+function render(){
+  const svg=document.getElementById('cvsvg');
+  const W=S.svgW||900, H=S.svgH||500;
+  svg.setAttribute('width',W); svg.setAttribute('height',H);
+  svg.innerHTML=`<defs>
+    <marker id="a" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#42426a"/></marker>
+    <marker id="as" markerWidth="7" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse"><polygon points="0 0,7 2.5,0 5" fill="#42426a"/></marker>
+    <marker id="a2" markerWidth="7" markerHeight="5" refX="6" refY="2.5" orient="auto"><polygon points="0 0,7 2.5,0 5" fill="#5b8af0"/></marker>
+    <filter id="sh"><feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#000" flood-opacity=".4"/></filter>
+  </defs>`;
 
-    $('activeTitleInput').addEventListener('input', (e) => {
-      const session = state.sessions.find((s) => s.id === state.activeSessionId);
-      if (session) {
-        session.title = e.target.value;
-        saveSessionsToHistory();
-        renderSessionsList();
-      }
+  // Swimlanes
+  const usedD=S.depts.filter(d=>S.nodes.some(n=>n.dept===d.id));
+  if(S.layoutDir==='vertical'){
+    // Vertical: column lanes
+    const LCW=200;
+    usedD.forEach((dept,i)=>{
+      const x=i*LCW;
+      const bg=mk('rect'); setA(bg,{x,y:0,width:LCW,height:H,fill:i%2===0?'rgba(255,255,255,.008)':'rgba(255,255,255,.018)'});
+      svg.appendChild(bg);
+      const bl=mk('line'); setA(bl,{x1:x,y1:0,x2:x,y2:H,stroke:'rgba(255,255,255,.04)','stroke-width':1});
+      svg.appendChild(bl);
+      const lb=mk('rect'); setA(lb,{x,y:0,width:LCW,height:28,fill:dept.color+'22'});
+      svg.appendChild(lb);
+      const lbar=mk('rect'); setA(lbar,{x,y:0,width:LCW,height:3,fill:dept.color,opacity:'.7'});
+      svg.appendChild(lbar);
+      const lt=mk('text');
+      setA(lt,{x:x+LCW/2,y:16,fill:dept.color,'font-size':8.5,'font-family':'IBM Plex Mono,monospace','font-weight':'700','letter-spacing':'1',opacity:'.8','text-anchor':'middle','dominant-baseline':'middle'});
+      lt.textContent=dept.name.toUpperCase().slice(0,16);
+      svg.appendChild(lt);
     });
+    if(usedD.length>0){
+      const bl=mk('line'); const x=usedD.length*LCW;
+      setA(bl,{x1:x,y1:0,x2:x,y2:H,stroke:'rgba(255,255,255,.04)','stroke-width':1});
+      svg.appendChild(bl);
+    }
+  } else {
+    // Horizontal: row swimlanes
+    usedD.forEach((dept,i)=>{
+      const y=LPT+i*LH;
+      const bg=mk('rect'); setA(bg,{x:0,y,width:W,height:LH,fill:i%2===0?'rgba(255,255,255,.008)':'rgba(255,255,255,.018)'});
+      svg.appendChild(bg);
+      const bl=mk('line'); setA(bl,{x1:0,y1:y,x2:W,y2:y,stroke:'rgba(255,255,255,.04)','stroke-width':1});
+      svg.appendChild(bl);
+      const lb=mk('rect'); setA(lb,{x:0,y,width:LLW,height:LH,fill:dept.color+'14'});
+      svg.appendChild(lb);
+      const lbar=mk('rect'); setA(lbar,{x:0,y,width:3,height:LH,fill:dept.color,opacity:'.65'});
+      svg.appendChild(lbar);
+      const lt=mk('text');
+      setA(lt,{x:LLW/2,y:y+LH/2,fill:dept.color,'font-size':8.5,'font-family':'IBM Plex Mono,monospace','font-weight':'700','letter-spacing':'1',opacity:'.75',transform:`rotate(-90,${LLW/2},${y+LH/2})`,'text-anchor':'middle','dominant-baseline':'middle'});
+      lt.textContent=dept.name.toUpperCase().slice(0,14);
+      svg.appendChild(lt);
+    });
+    if(usedD.length>0){
+      const b=mk('line'); const y=LPT+usedD.length*LH;
+      setA(b,{x1:0,y1:y,x2:W,y2:y,stroke:'rgba(255,255,255,.04)','stroke-width':1});
+      svg.appendChild(b);
+    }
+  }
 
-    $('transcriptSearchInput').addEventListener('input', () => {
-      const session = state.sessions.find((s) => s.id === state.activeSessionId);
-      if (session) renderTranscript(session);
-    });
+  S.edges.forEach(e=>drawEdge(svg,e));
+  S.nodes.forEach(n=>drawNode(svg,n));
 
-    document.querySelectorAll('.tab-btn').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
+  svg.addEventListener('dragover',ev=>ev.preventDefault());
+  svg.addEventListener('drop',onDrop);
+}
 
-    // Settings Modal
-    $('openSettingsBtn').addEventListener('click', () => {
-      $('backendUrlInput').value = state.backendUrl;
-      $('passcodeInput').value = state.passcode;
-      $('apiKeyInput').value = state.apiKey;
-      $('chunkDurationSelect').value = String(state.chunkIntervalSec);
-      $('settingsModal').classList.remove('hidden');
-    });
-    $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.add('hidden'));
-    $('saveSettingsBtn').addEventListener('click', () => {
-      const rawUrl = $('backendUrlInput').value.trim();
-      if (rawUrl && !rawUrl.startsWith('https://')) {
-        const box = $('apiTestResult');
-        box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-amber-50 text-amber-800 border border-amber-200';
-        box.textContent = 'Preview မှ ချိတ်ဆက်ရန် Backend URL သည် https:// ဖြင့် စတင်ရပါမည် (Local server ကို HTML ဖိုင် download ဆွဲ၍ တိုက်ရိုက်ဖွင့်သုံးနိုင်ပါသည်)။';
-        box.classList.remove('hidden');
-        return;
-      }
-      state.backendUrl = rawUrl;
-      state.passcode = $('passcodeInput').value.trim();
-      state.apiKey = $('apiKeyInput').value.trim();
-      state.chunkIntervalSec = parseInt($('chunkDurationSelect').value, 10) || 600;
-      try {
-        localStorage.setItem('scribemm_backend_url', state.backendUrl);
-        localStorage.setItem('scribemm_passcode', state.passcode);
-        localStorage.setItem('scribemm_api_key', state.apiKey);
-        localStorage.setItem('scribemm_chunk_sec', String(state.chunkIntervalSec));
-      } catch (e) {}
-      updateApiBadge();
-      $('settingsModal').classList.add('hidden');
-      showToast('Settings saved');
-    });
-    $('testApiKeyBtn').addEventListener('click', async () => {
-      const backendUrl = $('backendUrlInput').value.trim().replace(/\/+$/, '');
-      const passcode = $('passcodeInput').value.trim();
-      const key = $('apiKeyInput').value.trim();
-      const box = $('apiTestResult');
-      if (!backendUrl && !key) {
-        box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-amber-50 text-amber-800 border border-amber-200';
-        box.textContent = 'Please enter a Backend URL (with Passcode) or a Gemini API Key first.';
-        box.classList.remove('hidden');
-        return;
-      }
-      box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-slate-100 text-slate-700';
-      box.textContent = backendUrl ? 'Testing Online & Passcode...' : 'Testing connection to Gemini 3.5 Flash Lite...';
-      box.classList.remove('hidden');
-      try {
-        const messages = [];
-        if (backendUrl) {
-          const authResp = await fetch(`${backendUrl}/api/auth/verify`, {
-            method: 'POST',
-            headers: getBackendHeaders({}, passcode, key)
-          });
-          if (authResp.status === 401) throw new Error('Backend Passcode မှားနေပါသည် (Unauthorized)။');
-          if (!authResp.ok) throw new Error(`Backend connection failed (${authResp.status})`);
-          const authData = await authResp.json();
-          const keyNote = key ? 'using your personal API Key override' : (authData.server_has_key ? 'using server Gemini Key' : 'no server key (enter personal Gemini Key)');
-          messages.push(`Backend OK (${keyNote})`);
-        }
-        if (key) {
-          await callGeminiRaw([{ text: 'Reply with OK' }], { temperature: 0, jsonMode: false, keyOverride: key });
-          messages.push('Gemini API Key OK');
-        }
-        box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-emerald-50 text-emerald-800 border border-emerald-200';
-        box.textContent = `Connection successful! ${messages.join(' • ')}`;
-      } catch (err) {
-        box.className = 'mt-3 p-2.5 rounded-xl text-xs bg-rose-50 text-rose-800 border border-rose-200';
-        box.textContent = `Connection failed: ${err.message}`;
-      }
-    });
+function drawEdge(svg,edge){
+  const f=S.nodes.find(n=>n.id===edge.from), t=S.nodes.find(n=>n.id===edge.to);
+  if(!f||!t)return;
+  const fd=f.type==='decision';
+  const fx=f.x+NW/2, fy=fd?f.y+DH:f.y+NH;
+  const tx=t.x+NW/2, ty=t.y;
+  let d;
+  if(Math.abs(fx-tx)<15) d=`M${fx},${fy} L${tx},${ty}`;
+  else{ const m=(fy+ty)/2; d=`M${fx},${fy} C${fx},${m} ${tx},${m} ${tx},${ty}`; }
+  const edgeColor=edge.color||'#252540';
+  const edgeWidth=edge.width||2;
+  const edgeDash=edge.style==='dashed'?'6,4':edge.style==='dotted'?'2,4':'none';
+  const markerEnd=edge.arrow==='none'?'':edge.arrow==='start'?'':'url(#a)';
+  const markerStart=edge.arrow==='both'?'url(#as)':edge.arrow==='start'?'url(#as)':'';
+  const g=mk('g'); g.dataset.eid=edge.id;
+  const p=mk('path'); setA(p,{d,stroke:edgeColor,'stroke-width':edgeWidth,fill:'none','marker-end':markerEnd,'marker-start':markerStart,'stroke-linecap':'round','stroke-dasharray':edgeDash});
+  const hit=mk('path'); setA(hit,{d,stroke:'transparent','stroke-width':14,fill:'none',cursor:'pointer'});
+  hit.addEventListener('click',(ev)=>{ev.stopPropagation();openEdgeEdit(edge.id,ev);});
+  g.addEventListener('mouseenter',()=>{ p.setAttribute('stroke','#5b8af0'); p.style.filter='drop-shadow(0 0 3px rgba(91,138,240,.6))'; });
+  g.addEventListener('mouseleave',()=>{ p.setAttribute('stroke',edgeColor); p.style.filter=''; });
+  g.appendChild(p); g.appendChild(hit);
+  if(edge.label){
+    const mx=(fx+tx)/2+5, my=(fy+ty)/2;
+    const lw=edge.label.length*7+8;
+    const bg=mk('rect'); setA(bg,{x:mx-4,y:my-11,width:lw,height:15,rx:3,fill:'#0f0f1a',opacity:'.9'});
+    g.appendChild(bg);
+    const lt=mk('text'); setA(lt,{x:mx,y:my,fill:'#f08a3c','font-size':10,'font-family':'IBM Plex Mono,monospace','font-weight':'700'});
+    lt.textContent=edge.label; g.appendChild(lt);
+  }
+  svg.appendChild(g);
+}
 
-    $('clearApiKeyBtn').addEventListener('click', () => {
-      state.apiKey = '';
-      state.passcode = '';
-      $('apiKeyInput').value = '';
-      $('passcodeInput').value = '';
-      try {
-        localStorage.removeItem('scribemm_api_key');
-        localStorage.removeItem('scribemm_passcode');
-      } catch (e) {}
-      updateApiBadge();
-      showToast('Credentials cleared');
-    });
+function drawNode(svg,node){
+  const {id,label,type,x,y}=node;
+  const cfg=NT[type]||NT.process;
+  const dept=S.depts.find(d=>d.id===node.dept);
+  const dc=dept?dept.color:cfg.color;
+  const isD=type==='decision';
+  const g=mk('g'); g.dataset.nid=id;
+  g.style.cursor=edgeMode?'crosshair':'move';
 
-    $('closeErrorBannerBtn').addEventListener('click', hideErrorBanner);
-    $('errorOpenSettingsBtn').addEventListener('click', () => {
-      $('backendUrlInput').value = state.backendUrl;
-      $('passcodeInput').value = state.passcode;
-      $('apiKeyInput').value = state.apiKey;
-      $('chunkDurationSelect').value = String(state.chunkIntervalSec);
-      $('settingsModal').classList.remove('hidden');
-    });
+  if(edgeMode&&edgeFrom===id){
+    const hl=mk('rect'); setA(hl,{x:x-6,y:y-6,width:NW+12,height:(isD?DH:NH)+12,rx:14,fill:'none',stroke:cfg.color,'stroke-width':3,opacity:'.6','stroke-dasharray':'5,3'});
+    g.appendChild(hl);
+  }
 
-    // Init
-    updateApiBadge();
-    renderSessionsList();
-    renderActiveSession();
-    drawWaveform(false);
+  // Shape
+  if(type==='start'||type==='end'){
+    const r=mk('rect'); setA(r,{x:x+18,y,width:NW-36,height:NH,rx:NH/2,fill:'#151525',stroke:cfg.color,'stroke-width':2.5});
+    g.appendChild(r);
+  } else if(isD){
+    const cx=x+NW/2,cy=y+DH/2;
+    const poly=mk('polygon'); poly.setAttribute('points',`${cx},${cy-DH/2} ${cx+DW/2},${cy} ${cx},${cy+DH/2} ${cx-DW/2},${cy}`);
+    setA(poly,{fill:'#151525',stroke:cfg.color,'stroke-width':2}); g.appendChild(poly);
+  } else if(type==='io'){
+    const poly=mk('polygon'); poly.setAttribute('points',`${x+14},${y} ${x+NW},${y} ${x+NW-14},${y+NH} ${x},${y+NH}`);
+    setA(poly,{fill:'#151525',stroke:cfg.color,'stroke-width':2}); g.appendChild(poly);
+  } else if(type==='doc'){
+    const fold=8;
+    const p=mk('polygon'); p.setAttribute('points',`${x},${y} ${x+NW-fold},${y} ${x+NW},${y+fold} ${x+NW},${y+NH} ${x},${y+NH}`);
+    setA(p,{fill:'#151525',stroke:cfg.color,'stroke-width':2}); g.appendChild(p);
+    const corner=mk('polyline'); corner.setAttribute('points',`${x+NW-fold},${y} ${x+NW-fold},${y+fold} ${x+NW},${y+fold}`);
+    setA(corner,{fill:'none',stroke:cfg.color,'stroke-width':1.5,opacity:'.5'}); g.appendChild(corner);
+  } else {
+    const r=mk('rect'); setA(r,{x,y,width:NW,height:NH,rx:8,fill:'#151525',stroke:cfg.color,'stroke-width':2});
+    g.appendChild(r);
+    const tb=mk('rect'); setA(tb,{x:x+7,y:y+2,width:NW-14,height:2.5,rx:1.5,fill:dc,opacity:'.55'});
+    g.appendChild(tb);
+  }
 
-    window.addEventListener('beforeunload', (e) => {
-      if (state.isRecording || state.isProcessing) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    });
-  </script>
+  // Label
+  const cx=x+NW/2, cy=isD?y+DH/2:y+NH/2;
+  const parts=wrap(label||'',19);
+  parts.forEach((w,i)=>{
+    const t=mk('text');
+    setA(t,{x:cx,y:cy+(i-(parts.length-1)/2)*14+1,'text-anchor':'middle','dominant-baseline':'middle',fill:'#e0e4f8','font-size':11,'font-family':"'Noto Sans Myanmar','IBM Plex Mono',monospace",'font-weight':'600','pointer-events':'none'});
+    t.textContent=w; g.appendChild(t);
+  });
+
+  // Hover
+  const hv=mk('rect'); setA(hv,{x:x-3,y:y-3,width:NW+6,height:(isD?DH:NH)+6,fill:'transparent',stroke:'transparent','stroke-width':2,rx:12});
+  g.appendChild(hv);
+  g.addEventListener('mouseenter',()=>hv.setAttribute('stroke',cfg.color+'44'));
+  g.addEventListener('mouseleave',()=>hv.setAttribute('stroke','transparent'));
+  g.addEventListener('mousedown',e=>{if(edgeMode){handleEdgeSel(id);return;}startDrag(e,id);});
+  g.addEventListener('dblclick',e=>{if(!edgeMode)openEdit(id,e);});
+  svg.appendChild(g);
+}
+
+function wrap(s,max){
+  if(!s)return[''];
+  if(s.length<=max)return[s];
+  const m=Math.ceil(s.length/2); return[s.slice(0,m),s.slice(m)];
+}
+
+// ════════════════════════════════════════════════════════════════════
+// DRAG
+// ════════════════════════════════════════════════════════════════════
+function startDrag(e,id){
+  if(e.button!==0)return; e.preventDefault(); dragId=id;
+  const node=S.nodes.find(n=>n.id===id);
+  const r=document.getElementById('cvsvg').getBoundingClientRect();
+  dragOX=e.clientX-r.left-node.x; dragOY=e.clientY-r.top-node.y;
+  const mv=ev=>{
+    const r2=document.getElementById('cvsvg').getBoundingClientRect();
+    const nd=S.nodes.find(n=>n.id===dragId);
+    if(nd){nd.x=Math.max(LLW+4,ev.clientX-r2.left-dragOX);nd.y=Math.max(8,ev.clientY-r2.top-dragOY);render();}
+  };
+  const up=()=>{dragId=null;window.removeEventListener('mousemove',mv);window.removeEventListener('mouseup',up);};
+  window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up);
+}
+
+function onDrop(e){
+  e.preventDefault();
+  const type=e.dataTransfer.getData('ntype'); if(!type)return;
+  const r=document.getElementById('cvsvg').getBoundingClientRect();
+  const x=Math.max(LLW+4,e.clientX-r.left-NW/2), y=Math.max(8,e.clientY-r.top-NH/2);
+  const id='n'+Date.now();
+  S.nodes.push({id,label:NT[type]?.label||'Node',type,dept:S.depts[0]?.id||null,x,y});
+  S.svgW=Math.max(S.svgW||700,x+NW+80);
+  S.svgH=Math.max(S.svgH||400,y+NH+80);
+  hidePh(); render(); openEdit(id);
+}
+
+// ════════════════════════════════════════════════════════════════════
+// EDGE MODE
+// ════════════════════════════════════════════════════════════════════
+function toggleEdgeMode(){
+  edgeMode=!edgeMode; edgeFrom=null;
+  const btn=document.querySelector('.hb[onclick="toggleEdgeMode()"]');
+  btn.style.borderColor=edgeMode?'var(--a2)':'';
+  btn.style.color=edgeMode?'var(--a2)':'';
+  document.getElementById('ehint').style.display=edgeMode?'block':'none';
+  if(S.nodes.length)render();
+}
+function handleEdgeSel(id){
+  if(!edgeFrom){edgeFrom=id;render();}
+  else{
+    if(edgeFrom!==id){
+      const lbl=prompt('Edge Label (ဗလာ=မထည့်)','');
+      S.edges.push({id:'e'+Date.now(),from:edgeFrom,to:id,label:lbl||''});
+    }
+    edgeFrom=null; edgeMode=false;
+    const btn=document.querySelector('.hb[onclick="toggleEdgeMode()"]');
+    btn.style.borderColor=''; btn.style.color='';
+    document.getElementById('ehint').style.display='none';
+    render();
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════
+// EDIT POPUP
+// ════════════════════════════════════════════════════════════════════
+function openEdit(id,evt){
+  editId=id;
+  const node=S.nodes.find(n=>n.id===id); if(!node)return;
+  document.getElementById('eli').value=node.label||'';
+  const etr=document.getElementById('etr'); etr.innerHTML='';
+  Object.entries(NT).forEach(([t,cfg])=>{
+    const chip=document.createElement('div'); chip.className='ech';
+    chip.textContent=cfg.label;
+    const on=t===node.type;
+    chip.style.cssText=`background:${on?cfg.color+'22':'transparent'};color:${on?cfg.color:'var(--t3)'};border-color:${on?cfg.color:'var(--b1)'}`;
+    chip.onclick=()=>{
+      node.type=t;
+      document.querySelectorAll('.ech').forEach((c,ci)=>{
+        const[tt,tcfg]=Object.entries(NT)[ci];
+        const now=tt===t;
+        c.style.cssText=`background:${now?tcfg.color+'22':'transparent'};color:${now?tcfg.color:'var(--t3)'};border-color:${now?tcfg.color:'var(--b1)'}`;
+      });
+    };
+    etr.appendChild(chip);
+  });
+  const sel=document.getElementById('eds'); sel.innerHTML='';
+  S.depts.forEach(d=>{
+    const o=document.createElement('option'); o.value=d.id; o.textContent=d.name;
+    if(d.id===node.dept)o.selected=true; sel.appendChild(o);
+  });
+  const ep=document.getElementById('ep'); ep.classList.add('on');
+  if(evt){
+    const wr=document.getElementById('cvwrap').getBoundingClientRect();
+    let px=evt.clientX-wr.left+14, py=evt.clientY-wr.top+14;
+    if(px+240>wr.width)px=Math.max(8,px-255);
+    if(py+280>wr.height)py=Math.max(8,py-285);
+    ep.style.left=px+'px'; ep.style.top=py+'px';
+  }else{ep.style.left='14px';ep.style.top='14px';}
+  document.getElementById('eli').focus();
+}
+function saveEdit(){
+  const node=S.nodes.find(n=>n.id===editId); if(!node)return;
+  node.label=document.getElementById('eli').value.trim()||node.label;
+  node.dept=document.getElementById('eds').value;
+  render(); renderDepts(); closeEdit();
+}
+function delNode(){
+  S.nodes=S.nodes.filter(n=>n.id!==editId);
+  S.edges=S.edges.filter(e=>e.from!==editId&&e.to!==editId);
+  closeEdit(); render(); renderDepts();
+}
+function closeEdit(){document.getElementById('ep').classList.remove('on');editId=null;}
+
+// ════════════════════════════════════════════════════════════════════
+// EDGE EDIT
+// ════════════════════════════════════════════════════════════════════
+function openEdgeEdit(eid, evt){
+  editEdgeId=eid;
+  const edge=S.edges.find(e=>e.id===eid); if(!edge)return;
+  document.getElementById('ee-label').value=edge.label||'';
+  // Set style
+  document.querySelectorAll('#ee-styles .ee-sty').forEach(el=>{
+    el.classList.toggle('on', el.dataset.style===(edge.style||'solid'));
+  });
+  // Set color
+  document.querySelectorAll('#ee-colors .ee-col').forEach(el=>{
+    el.classList.toggle('on', el.dataset.color===(edge.color||'#42426a'));
+  });
+  // Set width
+  document.querySelectorAll('#ee-widths .ee-wid').forEach(el=>{
+    el.classList.toggle('on', el.dataset.w===String(edge.width||2));
+  });
+  // Set arrow
+  document.querySelectorAll('#ee-arrows .ee-arr').forEach(el=>{
+    el.classList.toggle('on', el.dataset.arr===(edge.arrow||'end'));
+  });
+  const eep=document.getElementById('eep'); eep.classList.add('on');
+  if(evt){
+    const wr=document.getElementById('cvwrap').getBoundingClientRect();
+    let px=evt.clientX-wr.left+14, py=evt.clientY-wr.top+14;
+    if(px+255>wr.width) px=Math.max(8,px-270);
+    if(py+340>wr.height) py=Math.max(8,py-345);
+    eep.style.left=px+'px'; eep.style.top=py+'px';
+  } else { eep.style.left='14px'; eep.style.top='70px'; }
+}
+function eeSetStyle(s,el){
+  const edge=S.edges.find(e=>e.id===editEdgeId); if(edge) edge.style=s;
+  document.querySelectorAll('#ee-styles .ee-sty').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  if(edge) render();
+}
+function eeSetColor(c,el){
+  const edge=S.edges.find(e=>e.id===editEdgeId); if(edge) edge.color=c;
+  document.querySelectorAll('#ee-colors .ee-col').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  if(edge) render();
+}
+function eeSetWidth(w,el){
+  const edge=S.edges.find(e=>e.id===editEdgeId); if(edge) edge.width=parseFloat(w);
+  document.querySelectorAll('#ee-widths .ee-wid').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  if(edge) render();
+}
+function eeSetArrow(a,el){
+  const edge=S.edges.find(e=>e.id===editEdgeId); if(edge) edge.arrow=a;
+  document.querySelectorAll('#ee-arrows .ee-arr').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on');
+  if(edge) render();
+}
+function saveEdgeEdit(){
+  const edge=S.edges.find(e=>e.id===editEdgeId); if(!edge)return;
+  edge.label=document.getElementById('ee-label').value.trim();
+  render(); closeEdgeEdit();
+}
+function deleteEdge(){
+  S.edges=S.edges.filter(e=>e.id!==editEdgeId);
+  closeEdgeEdit(); render();
+}
+function closeEdgeEdit(){
+  document.getElementById('eep').classList.remove('on');
+  editEdgeId=null;
+}
+
+// ════════════════════════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════════════════════════
+function swTab(t,el){
+  ['gen','depts','nodes'].forEach(tt=>document.getElementById('tab-'+tt).classList.toggle('hide',tt!==t));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); el.classList.add('on');
+}
+function setLd(on){document.getElementById('ldg').classList.toggle('on',on);}
+function hidePh(){document.getElementById('ph').style.display='none';}
+function showErr(m){const t=document.getElementById('terr');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3500);}
+function showOk(m){const t=document.getElementById('tok');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2500);}
+function clearAll(){
+  S.nodes=[];S.edges=[];S.svgW=0;S.svgH=0;activeTemplateId=null;
+  const svg=document.getElementById('cvsvg');svg.innerHTML='';svg.removeAttribute('width');svg.removeAttribute('height');
+  document.getElementById('ph').style.display='block';
+  closeEdgeEdit(); closeEdit();
+  renderDepts();
+}
+function exportSVG(){
+  const svg=document.getElementById('cvsvg');
+  if(!svg.childElementCount){showErr('Diagram မရှိပါ');return;}
+  const blob=new Blob([svg.outerHTML],{type:'image/svg+xml'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='workflow.svg';a.click();URL.revokeObjectURL(url);
+  showOk('SVG ဒေါင်းလုပ်ပြီး ✓');
+}
+function mk(t){return document.createElementNS('http://www.w3.org/2000/svg',t);}
+function setA(el,a){Object.entries(a).forEach(([k,v])=>el.setAttribute(k,v));}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeEdit();closeEdgeEdit();if(edgeMode)toggleEdgeMode();}
+  if(e.key==='Enter'&&editId&&document.activeElement.id!=='sta')saveEdit();
+  if(e.key==='Enter'&&editEdgeId&&document.activeElement.id==='ee-label')saveEdgeEdit();
+});
+
+// ────────────────────────────────────────────────────────────────────
+initDepts(); initPalette(); triggerSugg();
+</script>
 </body>
 </html>
